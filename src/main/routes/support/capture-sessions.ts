@@ -5,13 +5,13 @@ import { requiresAuth } from 'express-openid-connect';
 import { RequiresSuperUser } from '../../middleware/admin-middleware';
 
 export default function captureSessions(app: Application): void {
-  app.get('/system/capture-sessions', requiresAuth(), RequiresSuperUser, async (req, res) => {
+  app.get('/support/capture-sessions', requiresAuth(), RequiresSuperUser, async (req, res) => {
     const client = new PreClient();
 
     const service = new CaptureSessionService(req, client);
     const captureSessions = await service.getCaptureSessionsForToday();
 
-    res.render('system/capture-sessions', {
+    res.render('support/capture-sessions', {
       isSuperUser: true,
       captureSessions,
       request: req,

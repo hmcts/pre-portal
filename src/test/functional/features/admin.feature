@@ -19,15 +19,15 @@ Feature: View Admin Page
     Then I click the link 'System Status'
     Then I am on the '/system/status' page
     Then the page title should include "System Status"
-    Then I see the link 'MediaKind'
-    Then I click the link 'MediaKind'
-    Then I am on the '/system/MK-live-events' page
-    Then the page title should include 'MediaKind Live Events'
     # Support nav (2LS + super user)
     Then I see the link 'Support'
     Then I click the link 'Support'
     Then I am on the '/support/edit-request' page
     Then the page title should include "Edit Upload"
+    Then I see the link 'Today's capture sessions'
+    Then I click the link 'Today's capture sessions'
+    Then I am on the '/support/capture-sessions' page
+    Then the page title should include "Capture sessions"
     # Management nav (Service)
     Then I see the link 'Management'
     Then I click the link 'Management'
@@ -52,6 +52,8 @@ Feature: View Admin Page
     Given I go to '/system/status'
     Then the page should include 'Page is not available'
     Given I go to '/system/MK-live-events'
+    Then the page should include 'Page is not available'
+    Given I go to '/system/capture-sessions-today'
     Then the page should include 'Page is not available'
     # These pages should be 'not available' to standard users after implementation
     Given I go to '/user-admin/onboarding'

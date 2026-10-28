@@ -34,7 +34,7 @@ export class CaptureSessionService {
       const captureSessions: CaptureSession[] = await this.client.getCaptureSessionsToday(this.user);
 
       if (captureSessions.length === 0) {
-        this.logger.info('No capture sessions found for today.');
+        this.logger.info('No capture sessions found for this week.');
         return [];
       }
 
