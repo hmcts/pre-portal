@@ -95,16 +95,16 @@ async function verifyPa11yTests(url: string, browser: Browser) {
 }
 
 describe('Accessibility', () => {
-  const signedOutUrls = ['help', '/accessibility-statement', '/cookies', '/not-found', '/'];
+  const signedOutUrls = ['/help', '/accessibility-statement', '/cookies', '/not-found', '/'];
   const signedInAsAdminUrls = [
-    'help',
+    '/help',
     '/suppprt/edit-request',
     '/system/status',
     '/system/MK-live-events',
     '/management/audit',
     '/support/migration',
   ];
-  const signedInAsNormalUserUrls = ['help', '/recordings/watch', '/browse', '/terms-and-conditions'];
+  const signedInAsNormalUserUrls = ['/help', '/recordings/watch', '/browse', '/terms-and-conditions'];
 
   let browser: Browser;
 
