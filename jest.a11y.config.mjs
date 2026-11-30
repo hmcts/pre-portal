@@ -1,29 +1,23 @@
 export default {
   preset: 'ts-jest/presets/default-esm',
   roots: ['<rootDir>/src/test/a11y'],
-  testRegex: '(/src/test/.*|\\.(test|spec))\\.(ts|js)$',
+  testMatch: ['<rootDir>/src/test/a11y/**/*.ts'],
   testEnvironment: 'node',
+
+  extensionsToTreatAsEsm: ['.ts', '.mts'],
+
   transform: {
-    '^.+\\.tsx?$': [
-      'ts-jest',
-      {
-        tsconfig: {
-          module: 'ESNext',
-          target: 'ES2020',
-          moduleResolution: 'node',
-          esModuleInterop: true,
-          allowSyntheticDefaultImports: true,
-        },
-        useESM: true,
-      },
-    ],
-    '^.+\\.[cm]?jsx?$': 'babel-jest',
+    '^.+\\.(ts|tsx|mts)$': ['ts-jest', { useESM: true }],
+    '^.+\\.[cm]?js$': 'babel-jest',
   },
-  extensionsToTreatAsEsm: ['.ts'],
-  transformIgnorePatterns: ['/node_modules/(?!(jose|uuid)/)'],
+
+  transformIgnorePatterns: [
+    '/node_modules/(?!(jose|uuid|puppeteer|puppeteer-core)/)',
+  ],
+
   moduleNameMapper: {
     '^router/(.*)$': '<rootDir>/src/main/router/$1',
     '^routes/(.*)$': '<rootDir>/src/main/routes/$1',
   },
-  moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
+  moduleFileExtensions: ['ts', 'tsx', 'mts', 'js', 'jsx', 'json', 'node'],
 };
