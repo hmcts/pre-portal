@@ -3,6 +3,8 @@ import { mockGetCourtIdsAndNames, mockGetRoles, mockGetUsersByCourt } from '../.
 import { Role } from '../../../../main/services/pre-api/types';
 import { mockeduser } from '../../test-helper';
 import { UserProfile } from '../../../../main/types/user-profile';
+import { SessionUser } from '../../../../main/services/session-user/session-user';
+import { PreClient } from '../../../../main/services/pre-api/pre-client';
 
 jest.mock('express-openid-connect', () => {
   return {
@@ -103,5 +105,80 @@ describe('offboarding route', () => {
     expect(adminOption).toBeTruthy();
     expect(adminOption).toContain('disabled');
     expect(adminOption).toContain('selected');
+  });
+
+  test('GET roles empty -> 400', async () => {
+    jest.spyOn(SessionUser, 'isLoggedInSuperUser').mockReturnValue(true);
+    jest.spyOn(SessionUser, 'getLoggedInUserBrowseId').mockResolvedValue('x1');
+
+    const MockPreClient = PreClient as jest.MockedClass<typeof PreClient>;
+    MockPreClient.prototype.getCourtIdsAndNames = jest.fn().mockResolvedValue(new Map());
+    MockPreClient.prototype.getRoles = jest.fn().mockResolvedValue([]);
+
+    const app = require('express')();
+    new Nunjucks(false).enableFor(app);
+    const request = require('supertest');
+
+    const offboarding = require('../../../../main/routes/users/offboarding').default;
+    offboarding(app);
+
+    const res = await request(app).get('/user-admin/offboarding');
+    expect(res.status).toBe(404);
+    expect(res.text).toContain('No roles found');
+  });
+
+  test('POST missing required fields -> 400', async () => {
+    jest.spyOn(SessionUser, 'isLoggedInSuperUser').mockReturnValue(true);
+    jest.spyOn(SessionUser, 'getLoggedInUserBrowseId').mockResolvedValue('x1');
+
+    const express = require('express');
+    const app = express();
+    app.use(express.json());
+    app.use(express.urlencoded({ extended: true }));
+    new Nunjucks(false).enableFor(app);
+    const request = require('supertest');
+
+    const offboarding = require('../../../../main/routes/users/offboarding').default;
+    offboarding(app);
+
+    const res = await request(app).post('/user-admin/offboarding').send({ userId: '', courtId: '1', roleId: '2' });
+    expect(res.status).toBe(400);
+    expect(res.text).toBe('Missing required fields');
+  });
+
+  test('POST success calls putUserAccess + redirects with courtId', async () => {
+    jest.spyOn(SessionUser, 'isLoggedInSuperUser').mockReturnValue(true);
+    jest.spyOn(SessionUser, 'getLoggedInUserBrowseId').mockResolvedValue('x1');
+
+    const MockPreClient = PreClient as jest.MockedClass<typeof PreClient>;
+    MockPreClient.prototype.getCourtIdsAndNames = jest.fn().mockResolvedValue(new Map());
+    MockPreClient.prototype.getRoles = jest.fn().mockResolvedValue([]);
+    MockPreClient.prototype.putUserAccess = jest.fn().mockResolvedValue(undefined);
+
+    const express = require('express');
+    const app = express();
+    app.use(express.json());
+    app.use(express.urlencoded({ extended: true }));
+    new Nunjucks(false).enableFor(app);
+    const request = require('supertest');
+
+    const offboarding = require('../../../../main/routes/users/offboarding').default;
+    offboarding(app);
+
+    const res = await request(app).post('/user-admin/offboarding').send({
+      userId: 'u1',
+      courtId: 'c1',
+      roleId: 'r1',
+      active: true,
+    });
+
+    expect(MockPreClient.prototype.putUserAccess).toHaveBeenCalledWith('x1', {
+      user_id: 'u1',
+      court_id: 'c1',
+      role_id: 'r1',
+      active: true,
+    });
+    expect(res.status).toBe(302);
+    expect(res.headers.location).toBe('/user-admin/offboarding?courtId=c1');
   });
 });

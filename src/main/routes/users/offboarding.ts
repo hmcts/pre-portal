@@ -15,15 +15,6 @@ export default function offboarding(app: Application): void {
     async (req: Request, res: Response, next: NextFunction) => {
       const logger = Logger.getLogger('offboarding-route');
 
-      const isSuperUser: boolean = SessionUser.isLoggedInSuperUser(req);
-      if (!isSuperUser) {
-        res.status(404);
-        res.render('utility/not-found', {
-          isSuperUser: false,
-        });
-        return;
-      }
-
       let xUserId = await SessionUser.getLoggedInUserBrowseId(req);
 
       try {
@@ -49,9 +40,9 @@ export default function offboarding(app: Application): void {
         const roles = await client.getRoles(xUserId);
 
         if (!roles || roles.length === 0) {
-          logger.error('No roles found', { xUserId });
-          res.status(400).send('No roles found');
-          return;
+          return res.status(404).render('utility/error', {
+            message: 'No roles found',
+          });
         }
 
         res.render('users/offboarding.njk', {
@@ -76,15 +67,6 @@ export default function offboarding(app: Application): void {
     RequiresSuperUser,
     async (req: Request, res: Response, next: NextFunction) => {
       const logger = Logger.getLogger('update-user-access-route');
-
-      const isSuperUser: boolean = SessionUser.isLoggedInSuperUser(req);
-      if (!isSuperUser) {
-        res.status(404);
-        res.render('utility/not-found', {
-          isSuperUser: false,
-        });
-        return;
-      }
 
       const userId = typeof req.body.userId === 'string' ? req.body.userId.trim() : '';
       const courtId = typeof req.body.courtId === 'string' ? req.body.courtId.trim() : '';

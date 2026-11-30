@@ -1124,7 +1124,7 @@ describe('PreClient', () => {
       client = new PreClient();
     });
 
-    it('collects roles', async () => {
+    it('gets roles', async () => {
       const roles: Role[] = [
         { id: '1ab3', name: 'Role 1' },
         { id: '2ab3', name: 'Role 2' },
