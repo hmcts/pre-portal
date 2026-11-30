@@ -9,8 +9,9 @@ vi.mock('express-openid-connect', () => {
 });
 
 import { Nunjucks } from '../../../../main/modules/nunjucks';
-import { mockGetRecordings, reset, mockRecordings } from '../../../mock-api';
-import { describe, expect, test, vi, beforeAll, beforeEach } from 'vitest';
+
+import { mockGetRecordings, mockRecordings } from '../../../mock-api';
+import { describe, expect, test, vi, beforeEach } from 'vitest';
 
 import { PreClient } from '../../../../main/services/pre-api/pre-client';
 import { UserProfile } from '../../../../main/types/user-profile';
@@ -34,7 +35,7 @@ vi.mock('../../../../main/services/session-user/session-user', () => ({
 describe('Browse route', () => {
   beforeEach(() => {
     vi.mocked(SessionUser.getLoggedInUserProfile).mockReturnValue(mockeduser);
-    vi.mocked(SessionUser.getLoggedInUserBrowseId).mockReturnValue('super-user-access-id');
+    vi.mocked(SessionUser.getLoggedInUserBrowseId).mockResolvedValue('super-user-access-id');
     vi.mocked(SessionUser.isLoggedInSuperUser).mockReturnValue(true);
   });
 
