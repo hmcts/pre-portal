@@ -4332,6 +4332,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/pa11y@npm:^5.3.7":
+  version: 5.3.7
+  resolution: "@types/pa11y@npm:5.3.7"
+  dependencies:
+    "@types/puppeteer": "npm:^5.4.0"
+  checksum: 10/1b428b573d698c451cfa2119095fcd43b7612936317967ea0d1537661701bced5cf34b21f3d54869a223f4ea8d049deac01d456002b2a358eb7f031ade3eb6a2
+  languageName: node
+  linkType: hard
+
 "@types/pg-pool@npm:2.0.7":
   version: 2.0.7
   resolution: "@types/pg-pool@npm:2.0.7"
@@ -4349,6 +4358,15 @@ __metadata:
     pg-protocol: "npm:*"
     pg-types: "npm:^2.2.0"
   checksum: 10/4bc1bb274e0fc105be93e3a9cc8c9aa57fc50b78ed78a56348468157332daaecd71fcab762ee620c766510ffbc7018b56ca394787d6d41ff1726b152770aa532
+  languageName: node
+  linkType: hard
+
+"@types/puppeteer@npm:^5.4.0":
+  version: 5.4.7
+  resolution: "@types/puppeteer@npm:5.4.7"
+  dependencies:
+    "@types/node": "npm:*"
+  checksum: 10/256e20d1907441798e990ba76acdfcb2aecc30fcc37d9283f04cb5879f6e6f113735256a20fe7c9205fab3807dbcc1536f3abd49fe04cf50176ad5a00ff6d534
   languageName: node
   linkType: hard
 
@@ -11379,6 +11397,7 @@ __metadata:
     "@types/multer": "npm:^2.3.0"
     "@types/node": "npm:^26.6.6"
     "@types/nunjucks": "npm:3.2.6"
+    "@types/pa11y": "npm:^5.3.7"
     "@types/qs": "npm:^6.15.1"
     "@types/serve-favicon": "npm:2.5.7"
     "@types/session-file-store": "npm:1.2.6"
