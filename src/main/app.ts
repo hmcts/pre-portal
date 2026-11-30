@@ -1,10 +1,10 @@
 import * as path from 'path';
 
-import { AppInsights } from './modules/appinsights/index.js';
-import { Auth } from './modules/auth/index.js';
-import { Helmet } from './modules/helmet/index.js';
-import { Nunjucks } from './modules/nunjucks/index.js';
-import { PropertiesVolume } from './modules/properties-volume/index.js';
+import { AppInsights } from './modules/appinsights';
+import { Auth } from './modules/auth';
+import { Helmet } from './modules/helmet';
+import { Nunjucks } from './modules/nunjucks';
+import { PropertiesVolume } from './modules/properties-volume';
 
 import { ForbiddenError, HTTPError, TermsNotAcceptedError, UnauthorizedError } from './types/errors.js';
 
@@ -16,7 +16,9 @@ import express from 'express';
 import { glob } from 'glob';
 import favicon from 'serve-favicon';
 
-import 'dotenv/config';
+import dotenv from 'dotenv';
+dotenv.config();
+
 import { setupDev } from './development.js';
 import { Logger } from '@hmcts/nodejs-logging';
 

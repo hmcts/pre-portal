@@ -14,16 +14,13 @@ export const config: CodeceptJS.MainConfig = {
   tests: './*_test.{js,ts}',
   noGlobals: true,
   plugins: {
-    pauseOnFail: {
+    pause: {
       enabled: !testConfig.TestHeadlessBrowser,
     },
     retryFailedStep: {
       enabled: true,
     },
     retry: 3,
-    tryTo: {
-      enabled: true,
-    },
     screenshotOnFail: {
       enabled: true,
       fullPageScreenshots: true,
