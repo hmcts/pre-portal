@@ -22,7 +22,6 @@
     "test:coverage": "vitest run --coverage",
     "test:routes": "jest -c jest.routes.config.js",
     "test:a11y": "echo 'Use test:pa11y instead' && exit 0",
-
     "pretest:pa11y": "node -e \"const [M,m]=process.versions.node.split('.').map(Number);if(M<24||(M===24&&m<9)){console.error('test:pa11y requires Node >=24.9.0');process.exit(1)}\"",
     "test:pa11y": "PORTAL_AUTH_DISABLED=1 NODE_TLS_REJECT_UNAUTHORIZED=0 NODE_OPTIONS='--experimental-vm-modules' jest -c jest.a11y.config.mjs --maxWorkers 15 --detectOpenHandles",
     "test:smoke": "NODE_TLS_REJECT_UNAUTHORIZED=0 jest -c jest.smoke.config.mjs",

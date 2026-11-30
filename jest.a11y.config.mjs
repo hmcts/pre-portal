@@ -11,9 +11,7 @@ export default {
     '^.+\\.[cm]?js$': 'babel-jest',
   },
 
-  transformIgnorePatterns: [
-    '/node_modules/(?!(jose|uuid|puppeteer|puppeteer-core)/)',
-  ],
+  transformIgnorePatterns: ['/node_modules/(?!(jose|uuid|puppeteer|puppeteer-core)/)'],
 
   moduleNameMapper: {
     '^router/(.*)$': '<rootDir>/src/main/router/$1',

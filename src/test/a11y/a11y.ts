@@ -46,7 +46,6 @@ function expectNoErrors(messages: PallyIssue[]): void {
 }
 
 async function signInAsNormalUser(browser: Browser): Promise<Page> {
-
   const page = await browser.newPage();
   await page.goto(config.TEST_URL as string, { waitUntil: 'networkidle2' });
   await page.waitForSelector('#signInName', { visible: true, timeout: 30000 });
@@ -94,7 +93,6 @@ async function verifyPa11yTests(url: string, browser: Browser) {
   expect(result.issues).toEqual(expect.any(Array));
   expectNoErrors(result.issues);
 }
-
 
 describe('Accessibility', () => {
   // const signedOutUrls = ['help','/accessibility-statement', '/cookies', '/not-found', '/'];
