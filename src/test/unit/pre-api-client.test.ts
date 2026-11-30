@@ -11,7 +11,8 @@ import {
   PaginatedRequest,
   Pagination,
   PutAuditRequest,
-  RecordingPlaybackData, Role,
+  RecordingPlaybackData,
+  Role,
   SearchAuditLogsRequest,
   SearchRecordingsRequest,
 } from '../../main/services/pre-api/types';
@@ -20,7 +21,7 @@ import axios, { AxiosResponse } from 'axios';
 import { mockeduser } from './test-helper';
 import { AccessStatus } from '../../main/types/access-status';
 import FormData from 'form-data';
-import {UserBasicAccessInfo} from "../../main/types/user-by-court";
+import { UserBasicAccessInfo } from '../../main/types/user-by-court';
 
 const preClient = new PreClient();
 const mockRecordingId = '12345678-1234-1234-1234-1234567890ab';
@@ -1125,9 +1126,9 @@ describe('PreClient', () => {
 
     it('collects roles', async () => {
       const roles: Role[] = [
-        {id: '1ab3', name: 'Role 1'},
-        {id: '2ab3', name: 'Role 2'},
-        {id: '3ab3', name: 'Role 3'},
+        { id: '1ab3', name: 'Role 1' },
+        { id: '2ab3', name: 'Role 2' },
+        { id: '3ab3', name: 'Role 3' },
       ];
 
       jest.spyOn(client, 'getRoles').mockResolvedValueOnce(roles);
@@ -1137,6 +1138,39 @@ describe('PreClient', () => {
       expect(client.getRoles).toHaveBeenNthCalledWith(1, 'user-1');
 
       expect(result).toEqual(roles);
+    });
+  });
+
+  describe('PreClient.putUserAccess', () => {
+    let client: PreClient;
+    beforeEach(() => {
+      client = new PreClient();
+      jest.clearAllMocks();
+    });
+
+    it('should call axios.put with correct URL, body and X-User-Id header', async () => {
+      const xUserId = 'x-user-1';
+      const request = { user_id: 'user-123', active: true } as any;
+      const response = { status: 200, data: { ok: true } } as any;
+
+      mockedAxios.put.mockResolvedValue(response);
+
+      const result = await client.putUserAccess(xUserId, request);
+
+      expect(mockedAxios.put).toHaveBeenCalledWith('/users/access/' + request.user_id, request, {
+        headers: { 'X-User-Id': xUserId },
+      });
+      expect(result).toBe(response);
+    });
+
+    it('should log and rethrow when axios.put fails', async () => {
+      const xUserId = 'x-user-1';
+      const request = { user_id: 'user-123' } as any;
+      const error = new Error('put failed');
+
+      mockedAxios.put.mockRejectedValue(error);
+
+      await expect(client.putUserAccess(xUserId, request)).rejects.toThrow(error);
     });
   });
 
