@@ -65,21 +65,21 @@ async function signInAsNormalUser(browser: Browser): Promise<Page> {
 
 jest.setTimeout(15000);
 
-// async function signInSuperUserAndAcceptTCs(browser: Browser): Promise<Page> {
-//   const page = await browser.newPage();
-//   await page.goto(config.TEST_URL as string, { waitUntil: 'networkidle2' });
-//   await page.waitForSelector('#signInName', { visible: true, timeout: 30000 });
-//   await page.type('#signInName', process.env.B2C_TEST_SUPER_USER_LOGIN_EMAIL as string);
-//   await page.type('#password', process.env.B2C_TEST_SUPER_USER_LOGIN_PASSWORD as string);
-//   await page.click('#next');
-//   await page.waitForSelector('a[href^="/user-admin/onboarding"]', { visible: true, timeout: 30000 });
-//   if (page.url().includes('/accept-terms-and-conditions')) {
-//     await page.click('input#terms');
-//     await page.click('button[type="submit"]');
-//     await page.waitForSelector('a[href^="/recordings/watch/"]', { visible: true, timeout: 0 });
-//   }
-//   return page;
-// }
+async function signInSuperUserAndAcceptTCs(browser: Browser): Promise<Page> {
+  const page = await browser.newPage();
+  await page.goto(config.TEST_URL as string, { waitUntil: 'networkidle2' });
+  await page.waitForSelector('#signInName', { visible: true, timeout: 30000 });
+  await page.type('#signInName', process.env.B2C_TEST_SUPER_USER_LOGIN_EMAIL as string);
+  await page.type('#password', process.env.B2C_TEST_SUPER_USER_LOGIN_PASSWORD as string);
+  await page.click('#next');
+  await page.waitForSelector('a[href^="/user-admin/onboarding"]', { visible: true, timeout: 30000 });
+  if (page.url().includes('/accept-terms-and-conditions')) {
+    await page.click('input#terms');
+    await page.click('button[type="submit"]');
+    await page.waitForSelector('a[href^="/recordings/watch/"]', { visible: true, timeout: 0 });
+  }
+  return page;
+}
 
 const screenshotDir = path.resolve(process.cwd(), 'functional-output/pa11y');
 
@@ -95,15 +95,15 @@ async function verifyPa11yTests(url: string, browser: Browser) {
 }
 
 describe('Accessibility', () => {
-  // const signedOutUrls = ['help','/accessibility-statement', '/cookies', '/not-found', '/'];
-  // const signedInAsAdminUrls = [
-  //   'help',
-  //   '/suppprt/edit-request',
-  //   '/system/status',
-  //   '/system/MK-live-events',
-  //   '/management/audit',
-  //   '/support/migration',
-  // ];
+  const signedOutUrls = ['help', '/accessibility-statement', '/cookies', '/not-found', '/'];
+  const signedInAsAdminUrls = [
+    'help',
+    '/suppprt/edit-request',
+    '/system/status',
+    '/system/MK-live-events',
+    '/management/audit',
+    '/support/migration',
+  ];
   const signedInAsNormalUserUrls = ['help', '/recordings/watch', '/browse', '/terms-and-conditions'];
 
   let browser: Browser;
@@ -121,26 +121,26 @@ describe('Accessibility', () => {
     await browser.close();
   });
 
-  // describe.each(signedOutUrls)('Signed out page %s', url => {
-  //   test('should have no accessibility errors', async () => {
-  //     const pa11y = await getPa11y();
-  //     const result: Pa11yResult = await pa11y(config.TEST_URL + url.replace('//', '/'), {
-  //       screenCapture: `${screenshotDir}/${url}.png`,
-  //       browser: browser,
-  //       ignore: ['WCAG2AA.Principle1.Guideline1_3.1_3_1.F92,ARIA4'],
-  //     });
-  //     expect(result.issues).toEqual(expect.any(Array));
-  //     expectNoErrors(result.issues);
-  //   });
-  // });
+  describe.each(signedOutUrls)('Signed out page %s', url => {
+    test('should have no accessibility errors', async () => {
+      const pa11y = await getPa11y();
+      const result: Pa11yResult = await pa11y(config.TEST_URL + url.replace('//', '/'), {
+        screenCapture: `${screenshotDir}/${url}.png`,
+        browser: browser,
+        ignore: ['WCAG2AA.Principle1.Guideline1_3.1_3_1.F92,ARIA4'],
+      });
+      expect(result.issues).toEqual(expect.any(Array));
+      expectNoErrors(result.issues);
+    });
+  });
 
-  // describe.each(signedInAsAdminUrls)('Signed in as super user: page %s', url => {
-  //   test('should have no accessibility errors', async () => {
-  //     await signInSuperUserAndAcceptTCs(browser);
-  //     await verifyPa11yTests(url, browser);
-  //     await browser.close();
-  //   }, 65000);
-  // });
+  describe.each(signedInAsAdminUrls)('Signed in as super user: page %s', url => {
+    test('should have no accessibility errors', async () => {
+      await signInSuperUserAndAcceptTCs(browser);
+      await verifyPa11yTests(url, browser);
+      await browser.close();
+    }, 65000);
+  });
 
   describe.each(signedInAsNormalUserUrls)('Signed in as normal user: page %s', url => {
     test('should have no accessibility errors', async () => {
