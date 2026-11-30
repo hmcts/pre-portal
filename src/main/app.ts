@@ -69,7 +69,7 @@ export const appReady = (async () => {
   // returning "not found" page for requests with paths not resolved by the router
   app.use((req, res) => {
     res.status(404);
-    res.render('/utility/not-found');
+    res.render('utility/not-found');
   });
 
   // error handler
@@ -87,6 +87,6 @@ export const appReady = (async () => {
     }
 
     res.status(err.status ?? 500);
-    res.render('/utility/error', { status: err.status, message: err.message });
+    res.render('utility/error', { status: err.status, message: err.message });
   });
 })();
