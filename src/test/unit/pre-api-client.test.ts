@@ -11,7 +11,7 @@ import {
   PaginatedRequest,
   Pagination,
   PutAuditRequest,
-  RecordingPlaybackData,
+  RecordingPlaybackData, Role,
   SearchAuditLogsRequest,
   SearchRecordingsRequest,
 } from '../../main/services/pre-api/types';
@@ -20,6 +20,7 @@ import axios, { AxiosResponse } from 'axios';
 import { mockeduser } from './test-helper';
 import { AccessStatus } from '../../main/types/access-status';
 import FormData from 'form-data';
+import {UserBasicAccessInfo} from "../../main/types/user-by-court";
 
 const preClient = new PreClient();
 const mockRecordingId = '12345678-1234-1234-1234-1234567890ab';
@@ -1113,6 +1114,78 @@ describe('PreClient', () => {
       expect(mockedAxios.get).toHaveBeenCalledWith('/users/by-court/court-1', {
         headers: { 'X-User-Id': 'x-user' },
       });
+    });
+  });
+  describe('PreClient.getRoles', () => {
+    let client: PreClient;
+
+    beforeEach(() => {
+      client = new PreClient();
+    });
+
+    it('collects roles', async () => {
+      const roles: Role[] = [
+        {id: '1ab3', name: 'Role 1'},
+        {id: '2ab3', name: 'Role 2'},
+        {id: '3ab3', name: 'Role 3'},
+      ];
+
+      jest.spyOn(client, 'getRoles').mockResolvedValueOnce(roles);
+
+      const result = await client.getRoles('user-1');
+
+      expect(client.getRoles).toHaveBeenNthCalledWith(1, 'user-1');
+
+      expect(result).toEqual(roles);
+    });
+  });
+
+  describe('PreClient.getUsersByCourt', () => {
+    let client: PreClient;
+
+    beforeEach(() => {
+      client = new PreClient();
+      jest.clearAllMocks();
+    });
+
+    it('calls /users/by-court with X-User-Id and returns mapped users', async () => {
+      const xUserId = 'test-x-user-id';
+      const requestedCourtId = 'court-123';
+
+      const apiResponse = { data: { _embedded: { userDTOList: [] } } } as any;
+      mockedAxios.get.mockResolvedValue(apiResponse);
+
+      const mappedUsers: UserBasicAccessInfo[] = [
+        {
+          user_id: 'u1',
+          first_name: 'Jane',
+          last_name: 'Doe',
+          email: 'jane.doe@example.com',
+          access: {
+            court_id: requestedCourtId,
+            last_access: '01/01/2026',
+            role_name: 'Viewer',
+            active: true,
+          },
+        },
+      ];
+
+      const mapSpy = jest.spyOn(client, 'mapUserBasicInfo').mockReturnValue(mappedUsers);
+
+      const result = await client.getUsersByCourt(xUserId, requestedCourtId);
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(`/users/by-court/${requestedCourtId}`, {
+        headers: { 'X-User-Id': xUserId },
+      });
+      expect(mapSpy).toHaveBeenCalledWith(apiResponse, requestedCourtId);
+      expect(result).toEqual(mappedUsers);
+    });
+
+    it('rethrows axios errors', async () => {
+      const error = new Error('network error');
+      mockedAxios.get.mockRejectedValue(error);
+
+      await expect(client.getUsersByCourt('x-user', 'court-1')).rejects.toThrow('network error');
     });
   });
 
