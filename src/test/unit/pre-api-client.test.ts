@@ -53,7 +53,7 @@ describe('PreClient', () => {
   });
 
   // @ts-ignore
-  mockedAxios.get.mockImplementation((url: string, config: object) => {
+  mockedAxios.get.mockImplementation((url: string, config: Record<string, any> = {}) => {
     // @ts-ignore
     if (url === '/users/by-email/' + encodeURIComponent('test@testy.com')) {
       return Promise.resolve({
@@ -137,12 +137,12 @@ describe('PreClient', () => {
       });
     }
     if (url === '/recordings') {
-      if (config['headers']['X-User-Id'] === mockXUserId) {
+      if (config.headers?.['X-User-Id'] === mockXUserId) {
         return Promise.resolve({
           status: 200,
           data: mockedPaginatedRecordings,
         });
-      } else if (config['params']['caseReference'] == 'uhoh') {
+      } else if (config.params?.caseReference == 'uhoh') {
         return Promise.reject('Network Error');
       }
       return Promise.resolve({
@@ -185,12 +185,12 @@ describe('PreClient', () => {
       });
     }
     if (url === '/audit') {
-      if (config['headers']['X-User-Id'] === mockXUserId) {
+      if (config.headers?.['X-User-Id'] === mockXUserId) {
         return Promise.resolve({
           status: 200,
           data: mockedPaginatedAuditLogs,
         });
-      } else if (config['params']['caseReference'] == 'uhoh') {
+      } else if (config.params?.caseReference == 'uhoh') {
         return Promise.reject('Network Error');
       }
       return Promise.resolve({
@@ -237,12 +237,12 @@ describe('PreClient', () => {
     }
 
     if (url === '/courts') {
-      if (config['headers']['X-User-Id'] === mockXUserId) {
+      if (config.headers?.['X-User-Id'] === mockXUserId) {
         return Promise.resolve({
           status: 200,
           data: mockedPaginatedCourts,
         });
-      } else if (config['params']['page'] == 999) {
+      } else if (config.params?.page == 999) {
         return Promise.reject('Network Error');
       }
       return Promise.resolve({
@@ -260,7 +260,7 @@ describe('PreClient', () => {
 
     throw new Error('Invalid URL: ' + url);
   });
-  mockedAxios.post.mockImplementation((url, data, _config) => {
+  mockedAxios.post.mockImplementation((url:string , data: unknown, _config: unknown) => {
     if (url === '/accept-terms-and-conditions/12345678-1234-1234-1234-1234567890ab') {
       return Promise.resolve({
         status: 200,
@@ -268,6 +268,7 @@ describe('PreClient', () => {
     }
     throw new Error('Invalid URL: ' + url);
   });
+
   mockedAxios.create.mockImplementation(() => mockedAxios);
 
   const otherXUserId = 'a114f40e-bdba-432d-b53f-37169ee5bf90';
@@ -323,7 +324,7 @@ describe('PreClient', () => {
     try {
       await preClient.getUserByClaimEmail('noportal_access@testy.com');
     } catch (e) {
-      expect(e.message).toEqual(
+      expect((e as Error).message).toEqual(
         'User access is not available at this time. Please confirm with support if access is expected.'
       );
     }
@@ -384,20 +385,20 @@ describe('PreClient', () => {
     try {
       await expect(await preClient.putAudit(mockXUserId, req)).rejects.toThrow('Axios Put Error');
     } catch (e) {
-      error = e;
+      error = e as Error;
     }
     expect(error).toBeTruthy();
     expect(error?.message).toEqual('Axios Put Error');
   });
 
   test('getRecordingPlaybackDataMk success', async () => {
-    var result = await preClient.getRecordingPlaybackDataMk('456', '123');
+    const result = await preClient.getRecordingPlaybackDataMk('456', '123');
     expect(result).toBeTruthy();
     expect(result?.hls_url).toEqual(mockPlaybackData.hls_url);
   });
 
   test('getRecordingPlaybackDataMk 404', async () => {
-    var result = await preClient.getRecordingPlaybackDataMk('456', '101112');
+    const result = await preClient.getRecordingPlaybackDataMk('456', '101112');
     expect(result).toEqual(null);
   });
 
@@ -420,7 +421,7 @@ describe('PreClient', () => {
     try {
       await preClient.getLatestTermsAndConditions();
     } catch (e) {
-      error = e;
+      error = e as Error;
     }
     expect(error).toBeTruthy();
     expect(error?.message).toEqual('Axios Get Error');
@@ -436,7 +437,7 @@ describe('PreClient', () => {
     try {
       await preClient.acceptTermsAndConditions('456', '12345678-1234-1234-1234-1234567890ab');
     } catch (e) {
-      error = e;
+        error = e as Error;
     }
     expect(error).toBeTruthy();
     expect(error?.message).toEqual('Axios Post Error');
@@ -588,7 +589,7 @@ describe('PreClient', () => {
       await preClient.getAudit(mockXUserId, mockAuditNoPermsId);
       expect(true).toBe(false); // shouldn't get here...
     } catch (e) {
-      expect(e.response.status).toBe(403);
+      expect((e as any).response.status).toBe(403);
     }
   });
 
@@ -998,7 +999,7 @@ describe('PreClient', () => {
 
   describe('mapUserBasicInfo', () => {
     beforeEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
 
     const makeResponse = (users: any[]): AxiosResponse =>
@@ -1094,7 +1095,7 @@ describe('PreClient', () => {
 
   describe('PreClient.getUsersByCourt', () => {
     beforeEach(() => {
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
 
     it('returns an empty array when no users are found', async () => {
@@ -1132,7 +1133,7 @@ describe('PreClient', () => {
         { id: '3ab3', name: 'Role 3' },
       ];
 
-      jest.spyOn(client, 'getRoles').mockResolvedValueOnce(roles);
+      vi.spyOn(client, 'getRoles').mockResolvedValueOnce(roles);
 
       const result = await client.getRoles('user-1');
 
@@ -1146,7 +1147,7 @@ describe('PreClient', () => {
     let client: PreClient;
     beforeEach(() => {
       client = new PreClient();
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
 
     it('should call axios.put with correct URL, body and X-User-Id header', async () => {
@@ -1180,7 +1181,7 @@ describe('PreClient', () => {
 
     beforeEach(() => {
       client = new PreClient();
-      jest.clearAllMocks();
+      vi.clearAllMocks();
     });
 
     it('calls /users/by-court with X-User-Id and returns mapped users', async () => {
@@ -1205,7 +1206,7 @@ describe('PreClient', () => {
         },
       ];
 
-      const mapSpy = jest.spyOn(client, 'mapUserBasicInfo').mockReturnValue(mappedUsers);
+      const mapSpy = vi.spyOn(client, 'mapUserBasicInfo').mockReturnValue(mappedUsers);
 
       const result = await client.getUsersByCourt(xUserId, requestedCourtId);
 
@@ -1232,7 +1233,7 @@ describe('PreClient', () => {
     });
 
     it('collects courts across pages, filters invalid entries, and sorts by name', async () => {
-      jest
+      vi
         .spyOn(client, 'getCourts')
         .mockResolvedValueOnce({
           _embedded: {
@@ -1264,7 +1265,7 @@ describe('PreClient', () => {
     });
 
     it('returns empty map when API returns no courts', async () => {
-      jest.spyOn(client, 'getCourts').mockResolvedValueOnce({
+      vi.spyOn(client, 'getCourts').mockResolvedValueOnce({
         _embedded: { courtDTOList: [] },
         _links: {},
       });
@@ -1276,7 +1277,7 @@ describe('PreClient', () => {
     });
 
     it('stops pagination when next link exists but page is empty', async () => {
-      jest
+      vi
         .spyOn(client, 'getCourts')
         .mockResolvedValueOnce({
           _embedded: { courtDTOList: [{ id: 10, name: 'Alpha' }] },

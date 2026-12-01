@@ -253,7 +253,7 @@ export function mockGetAudit(audit?: Audit) {
 
 export function mockGetUsersByCourt(users?: UserBasicAccessInfo[]) {
   if (users !== undefined) {
-    jest
+    vi
       .spyOn(PreClient.prototype, 'getUsersByCourt')
       .mockImplementation(async (xUserId: string, requestedCourtId: string) => {
         return Promise.resolve(users);
@@ -264,7 +264,7 @@ export function mockGetUsersByCourt(users?: UserBasicAccessInfo[]) {
 
 export function mockGetCourtIdsAndNames(courtMap?: Map<string, string>) {
   if (courtMap !== undefined) {
-    jest.spyOn(PreClient.prototype, 'getCourtIdsAndNames').mockImplementation(async (xUserId: string) => {
+    vi.spyOn(PreClient.prototype, 'getCourtIdsAndNames').mockImplementation(async (xUserId: string) => {
       return Promise.resolve(courtMap);
     });
     return;
@@ -273,7 +273,7 @@ export function mockGetCourtIdsAndNames(courtMap?: Map<string, string>) {
 
 export function mockGetRoles(roles?: Role[]) {
   if (roles !== undefined) {
-    jest.spyOn(PreClient.prototype, 'getRoles').mockImplementation(async (xUserId: string) => {
+    vi.spyOn(PreClient.prototype, 'getRoles').mockImplementation(async (xUserId: string) => {
       return Promise.resolve(roles);
     });
     return;
