@@ -253,11 +253,11 @@ export function mockGetAudit(audit?: Audit) {
 
 export function mockGetUsersByCourt(users?: UserBasicAccessInfo[]) {
   if (users !== undefined) {
-    vi
-      .spyOn(PreClient.prototype, 'getUsersByCourt')
-      .mockImplementation(async (xUserId: string, requestedCourtId: string) => {
+    vi.spyOn(PreClient.prototype, 'getUsersByCourt').mockImplementation(
+      async (xUserId: string, requestedCourtId: string) => {
         return Promise.resolve(users);
-      });
+      }
+    );
     return;
   }
 }
