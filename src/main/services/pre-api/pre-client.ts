@@ -24,12 +24,12 @@ import {
 import { Logger } from '@hmcts/nodejs-logging';
 import axios, { AxiosResponse } from 'axios';
 import FormData from 'form-data';
+import config from 'config';
 import { HealthResponse } from '../../types/health';
 import { Court } from '../../types/court';
 import qs from 'qs';
 import { UpdateUser } from '../../types/update-user';
 import { UserBasicAccessInfo } from '../../types/user-by-court';
-import config = require('config');
 import { formatDateToDDMMYYYY } from '../../utils/convert-date';
 
 export class PreClient {
