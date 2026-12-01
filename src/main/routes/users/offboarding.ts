@@ -3,14 +3,14 @@ import { PreClient } from '../../services/pre-api/pre-client';
 import { SessionUser } from '../../services/session-user/session-user';
 import { UserBasicAccessInfo } from '../../types/user-by-court';
 import { Logger } from '@hmcts/nodejs-logging';
-import { requiresAuth } from 'express-openid-connect';
 import { RequiresSuperUser } from '../../middleware/admin-middleware';
 import { PutUserAccessRequest } from '../../services/pre-api/types';
+import openidConnect from 'express-openid-connect';
 
 export default function offboarding(app: Application): void {
   app.get(
     '/user-admin/offboarding',
-    requiresAuth(),
+    openidConnect.requiresAuth(),
     RequiresSuperUser,
     async (req: Request, res: Response, next: NextFunction) => {
       const logger = Logger.getLogger('offboarding-route');
@@ -63,7 +63,7 @@ export default function offboarding(app: Application): void {
 
   app.post(
     '/user-admin/offboarding',
-    requiresAuth(),
+    openidConnect.requiresAuth(),
     RequiresSuperUser,
     async (req: Request, res: Response, next: NextFunction) => {
       const logger = Logger.getLogger('update-user-access-route');

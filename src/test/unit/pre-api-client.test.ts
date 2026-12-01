@@ -260,7 +260,7 @@ describe('PreClient', () => {
 
     throw new Error('Invalid URL: ' + url);
   });
-  mockedAxios.post.mockImplementation((url:string , data: unknown, _config: unknown) => {
+  mockedAxios.post.mockImplementation((url: string, data: unknown, _config: unknown) => {
     if (url === '/accept-terms-and-conditions/12345678-1234-1234-1234-1234567890ab') {
       return Promise.resolve({
         status: 200,
@@ -437,7 +437,7 @@ describe('PreClient', () => {
     try {
       await preClient.acceptTermsAndConditions('456', '12345678-1234-1234-1234-1234567890ab');
     } catch (e) {
-        error = e as Error;
+      error = e as Error;
     }
     expect(error).toBeTruthy();
     expect(error?.message).toEqual('Axios Post Error');
@@ -1233,8 +1233,7 @@ describe('PreClient', () => {
     });
 
     it('collects courts across pages, filters invalid entries, and sorts by name', async () => {
-      vi
-        .spyOn(client, 'getCourts')
+      vi.spyOn(client, 'getCourts')
         .mockResolvedValueOnce({
           _embedded: {
             courtDTOList: [
@@ -1277,8 +1276,7 @@ describe('PreClient', () => {
     });
 
     it('stops pagination when next link exists but page is empty', async () => {
-      vi
-        .spyOn(client, 'getCourts')
+      vi.spyOn(client, 'getCourts')
         .mockResolvedValueOnce({
           _embedded: { courtDTOList: [{ id: 10, name: 'Alpha' }] },
           _links: { next: { href: '/courts?page=1' } },

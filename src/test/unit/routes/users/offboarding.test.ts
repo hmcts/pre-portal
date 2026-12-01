@@ -1,47 +1,55 @@
-import { Nunjucks } from '../../../../main/modules/nunjucks';
 import { mockGetCourtIdsAndNames, mockGetRoles, mockGetUsersByCourt } from '../../../mock-api';
-import { Role } from '../../../../main/services/pre-api/types';
-import { mockeduser } from '../../test-helper';
-import { UserProfile } from '../../../../main/types/user-profile';
-import { SessionUser } from '../../../../main/services/session-user/session-user';
-import { PreClient } from '../../../../main/services/pre-api/pre-client';
 
-jest.mock('express-openid-connect', () => {
+vi.mock('express-openid-connect', () => {
   return {
-    requiresAuth: jest.fn().mockImplementation(() => {
+    requiresAuth: vi.fn().mockImplementation(() => {
       return (req: any, res: any, next: any) => {
         next();
       };
     }),
   };
 });
-jest.mock('../../../../main/services/session-user/session-user', () => {
-  return {
-    SessionUser: {
-      getLoggedInUserPortalId: jest.fn().mockImplementation((req: Express.Request) => {
-        return '123';
-      }),
-      getLoggedInUserBrowseId: jest.fn().mockImplementation((req: Express.Request) => {
-        return 'super-user-access-id';
-      }),
-      getLoggedInUserProfile: jest.fn().mockImplementation((req: Express.Request) => {
-        return mockeduser as UserProfile;
-      }),
-      isLoggedInSuperUser: jest.fn().mockImplementation((req: Express.Request) => {
-        return true;
-      }),
-    },
-  };
-});
+
+import { Nunjucks } from '../../../../main/modules/nunjucks';
+
+import { describe, expect, test, vi, beforeEach } from 'vitest';
+
+import { PreClient } from '../../../../main/services/pre-api/pre-client';
+import { SessionUser } from '../../../../main/services/session-user/session-user';
+import express from 'express';
+import request from 'supertest';
+import { mockeduser } from '../../test-helper';
+
+import offboarding from '../../../../main/routes/users/offboarding';
+import { Role } from '../../../../main/services/pre-api/types';
+
+vi.mock('../../../../main/middleware/admin-middleware', () => ({
+  RequiresSuperUser: (_req: any, _res: any, next: any) => next(),
+}));
+
+vi.mock('@hmcts/nodejs-logging', () => ({
+  Logger: {
+    getLogger: vi.fn(() => ({ info: vi.fn(), error: vi.fn() })),
+  },
+}));
+
+vi.mock('../../../../main/services/session-user/session-user', () => ({
+  SessionUser: {
+    getLoggedInUserPortalId: vi.fn(),
+    getLoggedInUserBrowseId: vi.fn(),
+    getLoggedInUserProfile: vi.fn(),
+    getSuperUserId: vi.fn(),
+    isLoggedInSuperUser: vi.fn(),
+  },
+}));
 
 describe('offboarding route', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.mocked(SessionUser.getLoggedInUserProfile).mockReturnValue(mockeduser);
+    vi.mocked(SessionUser.isLoggedInSuperUser).mockReturnValue(true);
+    vi.mocked(SessionUser.getLoggedInUserBrowseId).mockResolvedValue('admin-123');
 
-    const app = require('express')();
-    new Nunjucks(false).enableFor(app);
-
-    let mockUser = {
+    const mockUser = {
       first_name: 'Joe',
       last_name: 'Bloggs',
       email: 'joe.bloggs@example.com',
@@ -64,19 +72,12 @@ describe('offboarding route', () => {
       },
     ];
     mockGetRoles(mockRoles);
-
-    const offboarding = require('../../../../main/routes/users/offboarding').default;
-    offboarding(app);
   });
 
   test('Users not visible until court is selected', async () => {
-    const app = require('express')();
+    const app = express();
     new Nunjucks(false).enableFor(app);
-    const request = require('supertest');
-
-    const offboarding = require('../../../../main/routes/users/offboarding').default;
     offboarding(app);
-
     const response = await request(app).get('/user-admin/offboarding');
     expect(response.status).toEqual(200);
     expect(response.text).toContain('User Management');
@@ -86,11 +87,9 @@ describe('offboarding route', () => {
   });
 
   test('Users visible when court is selected', async () => {
-    const app = require('express')();
+    const app = express();
     new Nunjucks(false).enableFor(app);
-    const request = require('supertest');
 
-    const offboarding = require('../../../../main/routes/users/offboarding').default;
     offboarding(app);
 
     const response = await request(app).get('/user-admin/offboarding?courtId=1abc2');
@@ -108,18 +107,15 @@ describe('offboarding route', () => {
   });
 
   test('GET roles empty -> 400', async () => {
-    jest.spyOn(SessionUser, 'isLoggedInSuperUser').mockReturnValue(true);
-    jest.spyOn(SessionUser, 'getLoggedInUserBrowseId').mockResolvedValue('x1');
+    vi.spyOn(SessionUser, 'isLoggedInSuperUser').mockReturnValue(true);
+    vi.spyOn(SessionUser, 'getLoggedInUserBrowseId').mockResolvedValue('x1');
 
-    const MockPreClient = PreClient as jest.MockedClass<typeof PreClient>;
-    MockPreClient.prototype.getCourtIdsAndNames = jest.fn().mockResolvedValue(new Map());
-    MockPreClient.prototype.getRoles = jest.fn().mockResolvedValue([]);
+    vi.spyOn(PreClient.prototype, 'getCourtIdsAndNames').mockResolvedValue(new Map());
+    vi.spyOn(PreClient.prototype, 'getRoles').mockResolvedValue([]);
 
-    const app = require('express')();
+    const app = express();
     new Nunjucks(false).enableFor(app);
-    const request = require('supertest');
 
-    const offboarding = require('../../../../main/routes/users/offboarding').default;
     offboarding(app);
 
     const res = await request(app).get('/user-admin/offboarding');
@@ -128,17 +124,14 @@ describe('offboarding route', () => {
   });
 
   test('POST missing required fields -> 400', async () => {
-    jest.spyOn(SessionUser, 'isLoggedInSuperUser').mockReturnValue(true);
-    jest.spyOn(SessionUser, 'getLoggedInUserBrowseId').mockResolvedValue('x1');
+    vi.spyOn(SessionUser, 'isLoggedInSuperUser').mockReturnValue(true);
+    vi.spyOn(SessionUser, 'getLoggedInUserBrowseId').mockResolvedValue('x1');
 
-    const express = require('express');
     const app = express();
     app.use(express.json());
     app.use(express.urlencoded({ extended: true }));
     new Nunjucks(false).enableFor(app);
-    const request = require('supertest');
 
-    const offboarding = require('../../../../main/routes/users/offboarding').default;
     offboarding(app);
 
     const res = await request(app).post('/user-admin/offboarding').send({ userId: '', courtId: '1', roleId: '2' });
@@ -147,22 +140,18 @@ describe('offboarding route', () => {
   });
 
   test('POST success calls putUserAccess + redirects with courtId', async () => {
-    jest.spyOn(SessionUser, 'isLoggedInSuperUser').mockReturnValue(true);
-    jest.spyOn(SessionUser, 'getLoggedInUserBrowseId').mockResolvedValue('x1');
+    vi.spyOn(SessionUser, 'isLoggedInSuperUser').mockReturnValue(true);
+    vi.spyOn(SessionUser, 'getLoggedInUserBrowseId').mockResolvedValue('x1');
 
-    const MockPreClient = PreClient as jest.MockedClass<typeof PreClient>;
-    MockPreClient.prototype.getCourtIdsAndNames = jest.fn().mockResolvedValue(new Map());
-    MockPreClient.prototype.getRoles = jest.fn().mockResolvedValue([]);
-    MockPreClient.prototype.putUserAccess = jest.fn().mockResolvedValue(undefined);
+    vi.spyOn(PreClient.prototype, 'getCourtIdsAndNames').mockResolvedValue(new Map());
+    vi.spyOn(PreClient.prototype, 'getRoles').mockResolvedValue([]);
+    const putUserAccessSpy = vi.spyOn(PreClient.prototype, 'putUserAccess').mockResolvedValue({} as any);
 
-    const express = require('express');
     const app = express();
     app.use(express.json());
     app.use(express.urlencoded({ extended: true }));
     new Nunjucks(false).enableFor(app);
-    const request = require('supertest');
 
-    const offboarding = require('../../../../main/routes/users/offboarding').default;
     offboarding(app);
 
     const res = await request(app).post('/user-admin/offboarding').send({
@@ -172,7 +161,7 @@ describe('offboarding route', () => {
       active: true,
     });
 
-    expect(MockPreClient.prototype.putUserAccess).toHaveBeenCalledWith('x1', {
+    expect(putUserAccessSpy).toHaveBeenCalledWith('super-user-access-id', {
       user_id: 'u1',
       court_id: 'c1',
       role_id: 'r1',
