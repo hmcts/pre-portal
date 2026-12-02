@@ -6158,14 +6158,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"bfj@npm:9.1.3":
-  version: 9.1.3
-  resolution: "bfj@npm:9.1.3"
+"bfj@npm:9.1.5":
+  version: 9.1.5
+  resolution: "bfj@npm:9.1.5"
   dependencies:
     check-types: "npm:^11.2.3"
     hoopy: "npm:^0.1.4"
     tryer: "npm:^1.0.1"
-  checksum: 10/33119ebc5237345f0032d6d5b1543306298022711891eb28bd7e592663c3a027dec2f561beebd491e6c2f3779883bcaae91df4d958920776e1db9659399e1b8e
+  checksum: 10/b275790f8e651f0ab7c86a7efa8722f03a2e5ab0ed8ab23ae3a73f0650127714fe45badb335b9e07933233a4a568ca21049ed99cf63a35dcb678e79c678b2885
   languageName: node
   linkType: hard
 
