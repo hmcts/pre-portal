@@ -1004,7 +1004,7 @@ describe('PreClient', () => {
 
     const makeResponse = (users: any[]): AxiosResponse =>
       ({
-        data: { _embedded: { userDTOList: users } },
+        data: users,
         status: 200,
         statusText: 'OK',
         headers: {},
@@ -1012,7 +1012,7 @@ describe('PreClient', () => {
       }) as AxiosResponse;
 
     it('returns empty array when no users exist', () => {
-      const response = { data: {} } as AxiosResponse;
+      const response = { data: [] } as AxiosResponse;
       expect(preClient.mapUserBasicInfo(response, 'court-1')).toEqual([]);
     });
 
@@ -1099,16 +1099,7 @@ describe('PreClient', () => {
     });
 
     it('returns an empty array when no users are found', async () => {
-      mockedAxios.get.mockResolvedValueOnce({
-        data: {
-          page: {
-            number: 0,
-            totalPages: 1,
-            totalElements: 0,
-            size: 25,
-          },
-        },
-      } as any);
+      mockedAxios.get.mockResolvedValueOnce({ data: [] });
 
       const result = await preClient.getUsersByCourt('x-user', 'court-1');
 
