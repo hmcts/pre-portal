@@ -79,7 +79,7 @@ const RAW_RUNTIME_STATE =
           ["html-webpack-plugin", "virtual:16701266ea8f9c4c47e5d4e7d6e5f60f5b90bd85760be31472205688a0f541b309f8b385bcdfaeae586863ad36065412b38f52d324d6841d21abacc4b09d6704#npm:5.6.8"],\
           ["husky", "npm:9.1.7"],\
           ["jest", "virtual:16701266ea8f9c4c47e5d4e7d6e5f60f5b90bd85760be31472205688a0f541b309f8b385bcdfaeae586863ad36065412b38f52d324d6841d21abacc4b09d6704#npm:30.5.2"],\
-          ["jest-html-reporter", "virtual:16701266ea8f9c4c47e5d4e7d6e5f60f5b90bd85760be31472205688a0f541b309f8b385bcdfaeae586863ad36065412b38f52d324d6841d21abacc4b09d6704#npm:4.4.2"],\
+          ["jest-html-reporter", "virtual:16701266ea8f9c4c47e5d4e7d6e5f60f5b90bd85760be31472205688a0f541b309f8b385bcdfaeae586863ad36065412b38f52d324d6841d21abacc4b09d6704#npm:4.4.3"],\
           ["jest-util", "npm:30.5.1"],\
           ["jose", "npm:6.2.12"],\
           ["lint-staged", "npm:16.4.0"],\
@@ -4309,6 +4309,42 @@ const RAW_RUNTIME_STATE =
         ],\
         "linkType": "SOFT"\
       }],\
+      ["virtual:450dff557c4f35b22f285e9f47644b2d6e2decf2542979e1aefca25ab872bdc66cb085dc6821c3762c51fd7a11d3b4905b057cf1b1914610b0f2067a254191d9#npm:30.2.0", {\
+        "packageLocation": "./.yarn/__virtual__/@jest-reporters-virtual-3069c964ca/0/cache/@jest-reporters-npm-30.2.0-c7f0144467-3848b59bf7.zip/node_modules/@jest/reporters/",\
+        "packageDependencies": [\
+          ["@bcoe/v8-coverage", "npm:0.2.3"],\
+          ["@jest/console", "npm:30.2.0"],\
+          ["@jest/reporters", "virtual:450dff557c4f35b22f285e9f47644b2d6e2decf2542979e1aefca25ab872bdc66cb085dc6821c3762c51fd7a11d3b4905b057cf1b1914610b0f2067a254191d9#npm:30.2.0"],\
+          ["@jest/test-result", "npm:30.2.0"],\
+          ["@jest/transform", "npm:30.2.0"],\
+          ["@jest/types", "npm:30.2.0"],\
+          ["@jridgewell/trace-mapping", "npm:0.3.31"],\
+          ["@types/node", "npm:25.0.3"],\
+          ["@types/node-notifier", null],\
+          ["chalk", "npm:4.1.2"],\
+          ["collect-v8-coverage", "npm:1.0.3"],\
+          ["exit-x", "npm:0.2.2"],\
+          ["glob", "npm:10.5.0"],\
+          ["graceful-fs", "npm:4.2.11"],\
+          ["istanbul-lib-coverage", "npm:3.2.2"],\
+          ["istanbul-lib-instrument", "npm:6.0.3"],\
+          ["istanbul-lib-report", "npm:3.0.1"],\
+          ["istanbul-lib-source-maps", "npm:5.0.6"],\
+          ["istanbul-reports", "npm:3.2.0"],\
+          ["jest-message-util", "npm:30.2.0"],\
+          ["jest-util", "npm:30.2.0"],\
+          ["jest-worker", "npm:30.2.0"],\
+          ["node-notifier", null],\
+          ["slash", "npm:3.0.0"],\
+          ["string-length", "npm:4.0.2"],\
+          ["v8-to-istanbul", "npm:9.3.0"]\
+        ],\
+        "packagePeers": [\
+          "@types/node-notifier",\
+          "node-notifier"\
+        ],\
+        "linkType": "HARD"\
+      }],\
       ["virtual:b5522c1bc6f2a69607446fbd27604f50c4aedb4d9fc23dfa1125f79d89e610686b257410a456368197af3150810cd1a33bd3c55446d697bd7157929d7fea7771#npm:30.5.2", {\
         "packageLocation": "./.yarn/__virtual__/@jest-reporters-virtual-45b2ea27f2/0/cache/@jest-reporters-npm-30.5.2-d3d9c2227f-b5221fb70a.zip/node_modules/@jest/reporters/",\
         "packageDependencies": [\
@@ -4334,42 +4370,6 @@ const RAW_RUNTIME_STATE =
           ["jest-message-util", "npm:30.5.1"],\
           ["jest-util", "npm:30.5.1"],\
           ["jest-worker", "npm:30.5.1"],\
-          ["node-notifier", null],\
-          ["slash", "npm:3.0.0"],\
-          ["string-length", "npm:4.0.2"],\
-          ["v8-to-istanbul", "npm:9.3.0"]\
-        ],\
-        "packagePeers": [\
-          "@types/node-notifier",\
-          "node-notifier"\
-        ],\
-        "linkType": "HARD"\
-      }],\
-      ["virtual:d5e8a5327aa05bb3734ffa89fe5e8894b5b9535ac83097bd1a4aa0de427169e396daf346afa741df023810da5e40d166f9fcbf4e0e437040f1f58cdf8ddaf692#npm:30.2.0", {\
-        "packageLocation": "./.yarn/__virtual__/@jest-reporters-virtual-6533b38fa5/0/cache/@jest-reporters-npm-30.2.0-c7f0144467-3848b59bf7.zip/node_modules/@jest/reporters/",\
-        "packageDependencies": [\
-          ["@bcoe/v8-coverage", "npm:0.2.3"],\
-          ["@jest/console", "npm:30.2.0"],\
-          ["@jest/reporters", "virtual:d5e8a5327aa05bb3734ffa89fe5e8894b5b9535ac83097bd1a4aa0de427169e396daf346afa741df023810da5e40d166f9fcbf4e0e437040f1f58cdf8ddaf692#npm:30.2.0"],\
-          ["@jest/test-result", "npm:30.2.0"],\
-          ["@jest/transform", "npm:30.2.0"],\
-          ["@jest/types", "npm:30.2.0"],\
-          ["@jridgewell/trace-mapping", "npm:0.3.31"],\
-          ["@types/node", "npm:25.0.3"],\
-          ["@types/node-notifier", null],\
-          ["chalk", "npm:4.1.2"],\
-          ["collect-v8-coverage", "npm:1.0.3"],\
-          ["exit-x", "npm:0.2.2"],\
-          ["glob", "npm:10.5.0"],\
-          ["graceful-fs", "npm:4.2.11"],\
-          ["istanbul-lib-coverage", "npm:3.2.2"],\
-          ["istanbul-lib-instrument", "npm:6.0.3"],\
-          ["istanbul-lib-report", "npm:3.0.1"],\
-          ["istanbul-lib-source-maps", "npm:5.0.6"],\
-          ["istanbul-reports", "npm:3.2.0"],\
-          ["jest-message-util", "npm:30.2.0"],\
-          ["jest-util", "npm:30.2.0"],\
-          ["jest-worker", "npm:30.2.0"],\
           ["node-notifier", null],\
           ["slash", "npm:3.0.0"],\
           ["string-length", "npm:4.0.2"],\
@@ -14469,23 +14469,23 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["jest-html-reporter", [\
-      ["npm:4.4.2", {\
-        "packageLocation": "./.yarn/cache/jest-html-reporter-npm-4.4.2-1d6911b835-007fce90e5.zip/node_modules/jest-html-reporter/",\
+      ["npm:4.4.3", {\
+        "packageLocation": "./.yarn/cache/jest-html-reporter-npm-4.4.3-5309f36b2a-074db5afcc.zip/node_modules/jest-html-reporter/",\
         "packageDependencies": [\
-          ["jest-html-reporter", "npm:4.4.2"]\
+          ["jest-html-reporter", "npm:4.4.3"]\
         ],\
         "linkType": "SOFT"\
       }],\
-      ["virtual:16701266ea8f9c4c47e5d4e7d6e5f60f5b90bd85760be31472205688a0f541b309f8b385bcdfaeae586863ad36065412b38f52d324d6841d21abacc4b09d6704#npm:4.4.2", {\
-        "packageLocation": "./.yarn/__virtual__/jest-html-reporter-virtual-d5e8a5327a/0/cache/jest-html-reporter-npm-4.4.2-1d6911b835-007fce90e5.zip/node_modules/jest-html-reporter/",\
+      ["virtual:16701266ea8f9c4c47e5d4e7d6e5f60f5b90bd85760be31472205688a0f541b309f8b385bcdfaeae586863ad36065412b38f52d324d6841d21abacc4b09d6704#npm:4.4.3", {\
+        "packageLocation": "./.yarn/__virtual__/jest-html-reporter-virtual-450dff557c/0/cache/jest-html-reporter-npm-4.4.3-5309f36b2a-074db5afcc.zip/node_modules/jest-html-reporter/",\
         "packageDependencies": [\
-          ["@jest/reporters", "virtual:d5e8a5327aa05bb3734ffa89fe5e8894b5b9535ac83097bd1a4aa0de427169e396daf346afa741df023810da5e40d166f9fcbf4e0e437040f1f58cdf8ddaf692#npm:30.2.0"],\
+          ["@jest/reporters", "virtual:450dff557c4f35b22f285e9f47644b2d6e2decf2542979e1aefca25ab872bdc66cb085dc6821c3762c51fd7a11d3b4905b057cf1b1914610b0f2067a254191d9#npm:30.2.0"],\
           ["@jest/test-result", "npm:30.2.0"],\
           ["@jest/types", "npm:30.2.0"],\
           ["@types/jest", "npm:30.0.0"],\
           ["dateformat", "npm:3.0.2"],\
           ["jest", "virtual:16701266ea8f9c4c47e5d4e7d6e5f60f5b90bd85760be31472205688a0f541b309f8b385bcdfaeae586863ad36065412b38f52d324d6841d21abacc4b09d6704#npm:30.5.2"],\
-          ["jest-html-reporter", "virtual:16701266ea8f9c4c47e5d4e7d6e5f60f5b90bd85760be31472205688a0f541b309f8b385bcdfaeae586863ad36065412b38f52d324d6841d21abacc4b09d6704#npm:4.4.2"],\
+          ["jest-html-reporter", "virtual:16701266ea8f9c4c47e5d4e7d6e5f60f5b90bd85760be31472205688a0f541b309f8b385bcdfaeae586863ad36065412b38f52d324d6841d21abacc4b09d6704#npm:4.4.3"],\
           ["mkdirp", "npm:1.0.4"],\
           ["strip-ansi", "npm:6.0.1"],\
           ["xmlbuilder", "npm:15.0.0"]\
@@ -17635,7 +17635,7 @@ const RAW_RUNTIME_STATE =
           ["html-webpack-plugin", "virtual:16701266ea8f9c4c47e5d4e7d6e5f60f5b90bd85760be31472205688a0f541b309f8b385bcdfaeae586863ad36065412b38f52d324d6841d21abacc4b09d6704#npm:5.6.8"],\
           ["husky", "npm:9.1.7"],\
           ["jest", "virtual:16701266ea8f9c4c47e5d4e7d6e5f60f5b90bd85760be31472205688a0f541b309f8b385bcdfaeae586863ad36065412b38f52d324d6841d21abacc4b09d6704#npm:30.5.2"],\
-          ["jest-html-reporter", "virtual:16701266ea8f9c4c47e5d4e7d6e5f60f5b90bd85760be31472205688a0f541b309f8b385bcdfaeae586863ad36065412b38f52d324d6841d21abacc4b09d6704#npm:4.4.2"],\
+          ["jest-html-reporter", "virtual:16701266ea8f9c4c47e5d4e7d6e5f60f5b90bd85760be31472205688a0f541b309f8b385bcdfaeae586863ad36065412b38f52d324d6841d21abacc4b09d6704#npm:4.4.3"],\
           ["jest-util", "npm:30.5.1"],\
           ["jose", "npm:6.2.12"],\
           ["lint-staged", "npm:16.4.0"],\
