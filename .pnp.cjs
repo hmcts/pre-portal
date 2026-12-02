@@ -13485,10 +13485,10 @@ const RAW_RUNTIME_STATE =
       }]\
     ]],\
     ["ip-address", [\
-      ["npm:10.7.4", {\
-        "packageLocation": "./.yarn/cache/ip-address-npm-10.7.4-7d0179a58e-89375f1fa0.zip/node_modules/ip-address/",\
+      ["npm:10.7.7", {\
+        "packageLocation": "./.yarn/cache/ip-address-npm-10.7.7-2f78c44c83-4402540ad5.zip/node_modules/ip-address/",\
         "packageDependencies": [\
-          ["ip-address", "npm:10.7.4"]\
+          ["ip-address", "npm:10.7.7"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -19100,7 +19100,7 @@ const RAW_RUNTIME_STATE =
       ["npm:2.8.7", {\
         "packageLocation": "./.yarn/cache/socks-npm-2.8.7-d1d20aae19-d19366c959.zip/node_modules/socks/",\
         "packageDependencies": [\
-          ["ip-address", "npm:10.7.4"],\
+          ["ip-address", "npm:10.7.7"],\
           ["smart-buffer", "npm:4.2.0"],\
           ["socks", "npm:2.8.7"]\
         ],\
