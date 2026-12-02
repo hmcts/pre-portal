@@ -266,11 +266,7 @@ export class PreClient {
       headers: { 'X-User-Id': xUserId },
     });
 
-    let mappedUsers: UserBasicAccessInfo[] = [];
-
-    mappedUsers.push(...this.mapUserBasicInfo(response, requestedCourtId));
-
-    return mappedUsers;
+    return this.mapUserBasicInfo(response, requestedCourtId);
   }
 
   public async getUserByEmail(email: string): Promise<UserProfile> {
@@ -767,7 +763,7 @@ export class PreClient {
   }
 
   public mapUserBasicInfo(response: AxiosResponse, requestedCourtId: string): UserBasicAccessInfo[] {
-    const users = response.data?._embedded?.userDTOList ?? [];
+    const users = response.data ?? [];
     return users.flatMap(
       (user: { id: string; app_access: any[]; first_name: string; last_name: string; email: string }) => {
         if (!user.app_access || user.app_access.length === 0) {
