@@ -141,6 +141,7 @@
     "cross-spawn": "7.1.0",
     "minimatch@npm:9.0.9": ">11.0.8",
     "tar": "8.0.2",
+    "terser": "5.51.3",
     "uuid": "14.0.3"
   },
   "husky": {
