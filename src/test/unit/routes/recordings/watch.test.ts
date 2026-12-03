@@ -1,12 +1,37 @@
-/* eslint-disable jest/expect-expect */
+/* eslint-disable vitest/expect-expect */
+import { describe, expect, test, vi, beforeAll } from 'vitest';
+
 import { Nunjucks } from '../../../../main/modules/nunjucks';
 import { mockGetRecording, mockGetRecordingPlaybackData, mockPutAudit, reset } from '../../../mock-api';
-import { beforeAll, describe } from '@jest/globals';
 
 import { PreClient } from '../../../../main/services/pre-api/pre-client';
-import { mockUser } from '../../test-helper';
+import { mockeduser } from '../../test-helper';
+import express from 'express';
+import request from 'supertest';
+import watch from '../../../../main/routes/recordings/watch';
 
-mockUser();
+vi.mock('express-openid-connect', () => {
+  return {
+    requiresAuth: vi.fn().mockImplementation(() => {
+      return (req: any, res: any, next: any) => {
+        next();
+      };
+    }),
+  };
+});
+
+vi.mock('../../../main/services/session-user/session-user', () => {
+  return {
+    SessionUser: {
+      getLoggedInUserPortalId: vi.fn().mockImplementation((_req: Express.Request) => {
+        return '123';
+      }),
+      getLoggedInUserProfile: vi.fn().mockImplementation((_req: Express.Request) => {
+        return mockeduser;
+      }),
+    },
+  };
+});
 
 describe('Watch page failure', () => {
   beforeAll(() => {
@@ -14,11 +39,9 @@ describe('Watch page failure', () => {
   });
 
   describe('on GET', () => {
-    const app = require('express')();
+    const app = express();
     new Nunjucks(false).enableFor(app);
-    const request = require('supertest');
 
-    const watch = require('../../../../main/routes/recordings/watch').default;
     watch(app);
 
     test('should return 404 when getRecording returns null', async () => {
@@ -48,7 +71,7 @@ describe('Watch page failure', () => {
     });
 
     test('should return 500 when getRecording fails', async () => {
-      jest.spyOn(PreClient.prototype, 'getRecording').mockImplementation(async (xUserId: string, id: string) => {
+      vi.spyOn(PreClient.prototype, 'getRecording').mockImplementation(async (_xUserId: string, _id: string) => {
         throw new Error('Error');
       });
       await request(app)
@@ -56,14 +79,22 @@ describe('Watch page failure', () => {
         .expect(res => expect(res.status).toBe(500));
     });
     test('should return 500 when getRecordingPlaybackDataMk fails', async () => {
-      jest
-        .spyOn(PreClient.prototype, 'getRecordingPlaybackDataMk')
-        .mockImplementation(async (xUserId: string, id: string) => {
+      vi.spyOn(PreClient.prototype, 'getRecordingPlaybackDataMk').mockImplementation(
+        async (_xUserId: string, _id: string) => {
           throw new Error('Error');
-        });
+        }
+      );
       await request(app)
         .get('/recordings/watch/12345678-1234-1234-1234-1234567890ab/playback')
         .expect(res => expect(res.status).toBe(500));
+    });
+    test('should return a generic 500 response when playback fails with a non-Error value', async () => {
+      vi.spyOn(PreClient.prototype, 'getRecordingPlaybackDataMk').mockRejectedValue('failure');
+
+      await request(app)
+        .get('/recordings/watch/12345678-1234-1234-1234-1234567890ab/playback')
+        .expect(500)
+        .expect({ message: 'Internal server error' });
     });
   });
 });
@@ -74,11 +105,9 @@ describe('Watch page success', () => {
   });
 
   describe('on GET', () => {
-    const app = require('express')();
+    const app = express();
     new Nunjucks(false).enableFor(app);
-    const request = require('supertest');
 
-    const watch = require('../../../../main/routes/recordings/watch').default;
     watch(app);
 
     test('should return 200 when getRecording and getRecordingPlaybackDataMk succeed', async () => {
