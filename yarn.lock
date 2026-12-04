@@ -2789,13 +2789,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mediakind/mkplayer@npm:^1.48.0":
-  version: 1.48.0
-  resolution: "@mediakind/mkplayer@npm:1.48.0"
+"@mediakind/mkplayer@npm:^1.49.0":
+  version: 1.49.0
+  resolution: "@mediakind/mkplayer@npm:1.49.0"
   dependencies:
-    bitmovin-player: "npm:8.279.0"
+    bitmovin-player: "npm:8.286.0"
     bitmovin-player-ui: "npm:^3.105.3"
-  checksum: 10/49435aa67a1240d5b0cb8d2a7a7765563604ce032524c152c409bca210028d74c54d35e3c21d56383194bb995980abfd0adfc5688a2e7f0aca2f7af2a6f16f22
+  checksum: 10/a8d8e2976f0cbf95e8fbc14b20eab8062603e5fcd36c4d4d2ae4e5cf7c684a9cdd949aefdbbdf7ad167fc2eb7b84d7158f7997ed6276d2e18cd1eb7429e56af5
   languageName: node
   linkType: hard
 
@@ -5540,10 +5540,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"bitmovin-player@npm:8.279.0":
-  version: 8.279.0
-  resolution: "bitmovin-player@npm:8.279.0"
-  checksum: 10/256f0f127de9aa4a858ce03689bfc6a6e7d1729a3182044dae8008e534a33539ef4f91909b82e9d71c78a67ff8fb427d8929775a4e56de90069beee34ff30e01
+"bitmovin-player@npm:8.286.0":
+  version: 8.286.0
+  resolution: "bitmovin-player@npm:8.286.0"
+  checksum: 10/200797a6401d9b416776c73d9d8a88e3d1ea9951c8e1441f49fce0acd13a60cefe7f78c0abc3bbe68e89b9cef9ed1001656f114d19668bb64e54569d1c785d95
   languageName: node
   linkType: hard
 
@@ -11345,7 +11345,7 @@ __metadata:
     "@hmcts/nodejs-logging": "npm:4.0.4"
     "@hmcts/properties-volume": "npm:1.4.1"
     "@jest/globals": "npm:30.5.2"
-    "@mediakind/mkplayer": "npm:^1.48.0"
+    "@mediakind/mkplayer": "npm:^1.49.0"
     "@opentelemetry/api": "npm:^1.10.0"
     "@opentelemetry/context-async-hooks": "npm:3.1.1"
     "@types/body-parser": "npm:1.19.6"
@@ -13198,9 +13198,9 @@ __metadata:
   linkType: hard
 
 "undici@npm:^8.4.1":
-  version: 8.14.0
-  resolution: "undici@npm:8.14.0"
-  checksum: 10/f4b3f60470d43b80e6cf2006672dec42e1eecbacbc697a6092a0e3273cbbbaa15335f59eebdf77f417cb56f8e6bb8f9e4100fc8eff50b3e0531662f13abe32ff
+  version: 8.14.1
+  resolution: "undici@npm:8.14.1"
+  checksum: 10/1a45107ebb486f4ed6061952b16416c5c5a2f18f117a866af7e00fc1e4b6c2a18f20f1f19785c45bd6160ffa2ac63b52495eceb64f64528e1cb70982e704f513
   languageName: node
   linkType: hard
 
