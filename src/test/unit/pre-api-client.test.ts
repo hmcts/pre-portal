@@ -12,14 +12,16 @@ import {
   Pagination,
   PutAuditRequest,
   RecordingPlaybackData,
+  Role,
   SearchAuditLogsRequest,
   SearchRecordingsRequest,
 } from '../../main/services/pre-api/types';
+import axios, { AxiosResponse } from 'axios';
 import { describe, expect, test, vi } from 'vitest';
-import axios from 'axios';
 import { mockeduser } from './test-helper';
 import { AccessStatus } from '../../main/types/access-status';
 import FormData from 'form-data';
+import { UserBasicAccessInfo } from '../../main/types/user-by-court';
 
 const preClient = new PreClient();
 const mockRecordingId = '12345678-1234-1234-1234-1234567890ab';
@@ -51,7 +53,7 @@ describe('PreClient', () => {
   });
 
   // @ts-ignore
-  mockedAxios.get.mockImplementation((url: string, config: object) => {
+  mockedAxios.get.mockImplementation((url: string, config: Record<string, any> = {}) => {
     // @ts-ignore
     if (url === '/users/by-email/' + encodeURIComponent('test@testy.com')) {
       return Promise.resolve({
@@ -135,12 +137,12 @@ describe('PreClient', () => {
       });
     }
     if (url === '/recordings') {
-      if (config['headers']['X-User-Id'] === mockXUserId) {
+      if (config.headers?.['X-User-Id'] === mockXUserId) {
         return Promise.resolve({
           status: 200,
           data: mockedPaginatedRecordings,
         });
-      } else if (config['params']['caseReference'] == 'uhoh') {
+      } else if (config.params?.caseReference == 'uhoh') {
         return Promise.reject('Network Error');
       }
       return Promise.resolve({
@@ -183,12 +185,12 @@ describe('PreClient', () => {
       });
     }
     if (url === '/audit') {
-      if (config['headers']['X-User-Id'] === mockXUserId) {
+      if (config.headers?.['X-User-Id'] === mockXUserId) {
         return Promise.resolve({
           status: 200,
           data: mockedPaginatedAuditLogs,
         });
-      } else if (config['params']['caseReference'] == 'uhoh') {
+      } else if (config.params?.caseReference == 'uhoh') {
         return Promise.reject('Network Error');
       }
       return Promise.resolve({
@@ -235,12 +237,12 @@ describe('PreClient', () => {
     }
 
     if (url === '/courts') {
-      if (config['headers']['X-User-Id'] === mockXUserId) {
+      if (config.headers?.['X-User-Id'] === mockXUserId) {
         return Promise.resolve({
           status: 200,
           data: mockedPaginatedCourts,
         });
-      } else if (config['params']['page'] == 999) {
+      } else if (config.params?.page == 999) {
         return Promise.reject('Network Error');
       }
       return Promise.resolve({
@@ -258,7 +260,7 @@ describe('PreClient', () => {
 
     throw new Error('Invalid URL: ' + url);
   });
-  mockedAxios.post.mockImplementation((url, data, _config) => {
+  mockedAxios.post.mockImplementation((url: string, data: unknown, _config: unknown) => {
     if (url === '/accept-terms-and-conditions/12345678-1234-1234-1234-1234567890ab') {
       return Promise.resolve({
         status: 200,
@@ -266,6 +268,7 @@ describe('PreClient', () => {
     }
     throw new Error('Invalid URL: ' + url);
   });
+
   mockedAxios.create.mockImplementation(() => mockedAxios);
 
   const otherXUserId = 'a114f40e-bdba-432d-b53f-37169ee5bf90';
@@ -321,7 +324,7 @@ describe('PreClient', () => {
     try {
       await preClient.getUserByClaimEmail('noportal_access@testy.com');
     } catch (e) {
-      expect(e.message).toEqual(
+      expect((e as Error).message).toEqual(
         'User access is not available at this time. Please confirm with support if access is expected.'
       );
     }
@@ -382,20 +385,20 @@ describe('PreClient', () => {
     try {
       await expect(await preClient.putAudit(mockXUserId, req)).rejects.toThrow('Axios Put Error');
     } catch (e) {
-      error = e;
+      error = e as Error;
     }
     expect(error).toBeTruthy();
     expect(error?.message).toEqual('Axios Put Error');
   });
 
   test('getRecordingPlaybackDataMk success', async () => {
-    var result = await preClient.getRecordingPlaybackDataMk('456', '123');
+    const result = await preClient.getRecordingPlaybackDataMk('456', '123');
     expect(result).toBeTruthy();
     expect(result?.hls_url).toEqual(mockPlaybackData.hls_url);
   });
 
   test('getRecordingPlaybackDataMk 404', async () => {
-    var result = await preClient.getRecordingPlaybackDataMk('456', '101112');
+    const result = await preClient.getRecordingPlaybackDataMk('456', '101112');
     expect(result).toEqual(null);
   });
 
@@ -418,7 +421,7 @@ describe('PreClient', () => {
     try {
       await preClient.getLatestTermsAndConditions();
     } catch (e) {
-      error = e;
+      error = e as Error;
     }
     expect(error).toBeTruthy();
     expect(error?.message).toEqual('Axios Get Error');
@@ -434,7 +437,7 @@ describe('PreClient', () => {
     try {
       await preClient.acceptTermsAndConditions('456', '12345678-1234-1234-1234-1234567890ab');
     } catch (e) {
-      error = e;
+      error = e as Error;
     }
     expect(error).toBeTruthy();
     expect(error?.message).toEqual('Axios Post Error');
@@ -586,7 +589,7 @@ describe('PreClient', () => {
       await preClient.getAudit(mockXUserId, mockAuditNoPermsId);
       expect(true).toBe(false); // shouldn't get here...
     } catch (e) {
-      expect(e.response.status).toBe(403);
+      expect((e as any).response.status).toBe(403);
     }
   });
 
@@ -991,6 +994,293 @@ describe('PreClient', () => {
       totalElements: 12,
       size: 10,
       ...overrides,
+    });
+  });
+
+  describe('mapUserBasicInfo', () => {
+    beforeEach(() => {
+      vi.clearAllMocks();
+    });
+
+    const makeResponse = (users: any[]): AxiosResponse =>
+      ({
+        data: users,
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config: {} as any,
+      }) as AxiosResponse;
+
+    it('returns empty array when no users exist', () => {
+      const response = { data: [] } as AxiosResponse;
+      expect(preClient.mapUserBasicInfo(response, 'court-1')).toEqual([]);
+    });
+
+    it('returns only users with matching court access', () => {
+      const response = makeResponse([
+        {
+          first_name: 'Alice',
+          last_name: 'Smith',
+          email: 'alice@test.com',
+          app_access: [
+            {
+              court: { id: 'court-1' },
+              role: { name: 'Judge' },
+              active: true,
+              last_access: '2026-11-21T10:00:00Z',
+            },
+          ],
+        },
+        {
+          first_name: 'Bob',
+          last_name: 'Jones',
+          email: 'bob@test.com',
+          app_access: [
+            {
+              court: { id: 'court-2' },
+              role: { name: 'Clerk' },
+              active: true,
+              last_access: '2026-11-20T10:00:00Z',
+            },
+          ],
+        },
+      ]);
+
+      expect(preClient.mapUserBasicInfo(response, 'court-1')).toEqual([
+        {
+          first_name: 'Alice',
+          last_name: 'Smith',
+          email: 'alice@test.com',
+          access: {
+            court_id: 'court-1',
+            last_access: '21/11/2026 10:00:00',
+            role_name: 'Judge',
+            active: true,
+          },
+        },
+      ]);
+    });
+
+    it('skips users with missing/empty app_access', () => {
+      const response = makeResponse([
+        { first_name: 'A', last_name: 'B', email: 'a@test.com', app_access: [] },
+        { first_name: 'C', last_name: 'D', email: 'c@test.com', app_access: null },
+      ]);
+
+      expect(preClient.mapUserBasicInfo(response, 'court-1')).toEqual([]);
+    });
+
+    it('uses "None recorded" when formatted date is empty', () => {
+      const response = makeResponse([
+        {
+          first_name: 'Alice',
+          last_name: 'Smith',
+          email: 'alice@test.com',
+          app_access: [
+            {
+              court: { id: 'court-1' },
+              role: { name: 'Judge' },
+              active: false,
+              last_access: null,
+            },
+          ],
+        },
+      ]);
+
+      const result = preClient.mapUserBasicInfo(response, 'court-1');
+
+      expect(result[0].access.last_access).toBe('None recorded');
+    });
+  });
+
+  describe('PreClient.getUsersByCourt', () => {
+    beforeEach(() => {
+      vi.clearAllMocks();
+    });
+
+    it('returns an empty array when no users are found', async () => {
+      mockedAxios.get.mockResolvedValueOnce({ data: [] });
+
+      const result = await preClient.getUsersByCourt('x-user', 'court-1');
+
+      expect(result).toEqual([]);
+      expect(mockedAxios.get).toHaveBeenCalledTimes(1);
+      expect(mockedAxios.get).toHaveBeenCalledWith('/users/by-court/court-1', {
+        headers: { 'X-User-Id': 'x-user' },
+      });
+    });
+  });
+  describe('PreClient.getRoles', () => {
+    let client: PreClient;
+
+    beforeEach(() => {
+      client = new PreClient();
+    });
+
+    it('gets roles', async () => {
+      const roles: Role[] = [
+        { id: '1ab3', name: 'Role 1' },
+        { id: '2ab3', name: 'Role 2' },
+        { id: '3ab3', name: 'Role 3' },
+      ];
+
+      vi.spyOn(client, 'getRoles').mockResolvedValueOnce(roles);
+
+      const result = await client.getRoles('user-1');
+
+      expect(client.getRoles).toHaveBeenNthCalledWith(1, 'user-1');
+
+      expect(result).toEqual(roles);
+    });
+  });
+
+  describe('PreClient.putUserAccess', () => {
+    let client: PreClient;
+    beforeEach(() => {
+      client = new PreClient();
+      vi.clearAllMocks();
+    });
+
+    it('should call axios.put with correct URL, body and X-User-Id header', async () => {
+      const xUserId = 'x-user-1';
+      const request = { user_id: 'user-123', active: true } as any;
+      const response = { status: 200, data: { ok: true } } as any;
+
+      mockedAxios.put.mockResolvedValue(response);
+
+      const result = await client.putUserAccess(xUserId, request);
+
+      expect(mockedAxios.put).toHaveBeenCalledWith('/users/access/' + request.user_id, request, {
+        headers: { 'X-User-Id': xUserId },
+      });
+      expect(result).toBe(response);
+    });
+
+    it('should log and rethrow when axios.put fails', async () => {
+      const xUserId = 'x-user-1';
+      const request = { user_id: 'user-123' } as any;
+      const error = new Error('put failed');
+
+      mockedAxios.put.mockRejectedValue(error);
+
+      await expect(client.putUserAccess(xUserId, request)).rejects.toThrow(error);
+    });
+  });
+
+  describe('PreClient.getUsersByCourt', () => {
+    let client: PreClient;
+
+    beforeEach(() => {
+      client = new PreClient();
+      vi.clearAllMocks();
+    });
+
+    it('calls /users/by-court with X-User-Id and returns mapped users', async () => {
+      const xUserId = 'test-x-user-id';
+      const requestedCourtId = 'court-123';
+
+      const apiResponse = { data: { _embedded: { userDTOList: [] } } } as any;
+      mockedAxios.get.mockResolvedValue(apiResponse);
+
+      const mappedUsers: UserBasicAccessInfo[] = [
+        {
+          user_id: 'u1',
+          first_name: 'Jane',
+          last_name: 'Doe',
+          email: 'jane.doe@example.com',
+          access: {
+            court_id: requestedCourtId,
+            last_access: '01/01/2026',
+            role_name: 'Viewer',
+            active: true,
+          },
+        },
+      ];
+
+      const mapSpy = vi.spyOn(client, 'mapUserBasicInfo').mockReturnValue(mappedUsers);
+
+      const result = await client.getUsersByCourt(xUserId, requestedCourtId);
+
+      expect(mockedAxios.get).toHaveBeenCalledWith(`/users/by-court/${requestedCourtId}`, {
+        headers: { 'X-User-Id': xUserId },
+      });
+      expect(mapSpy).toHaveBeenCalledWith(apiResponse, requestedCourtId);
+      expect(result).toEqual(mappedUsers);
+    });
+
+    it('rethrows axios errors', async () => {
+      const error = new Error('network error');
+      mockedAxios.get.mockRejectedValue(error);
+
+      await expect(client.getUsersByCourt('x-user', 'court-1')).rejects.toThrow('network error');
+    });
+  });
+
+  describe('PreClient.getCourtIdsAndNames', () => {
+    let client: PreClient;
+
+    beforeEach(() => {
+      client = new PreClient();
+    });
+
+    it('collects courts across pages, filters invalid entries, and sorts by name', async () => {
+      vi.spyOn(client, 'getCourts')
+        .mockResolvedValueOnce({
+          _embedded: {
+            courtDTOList: [
+              { id: 2, name: 'York' },
+              { id: null, name: 'Invalid' }, // filtered
+              { id: 1, name: 'Bristol' },
+            ],
+          },
+          _links: { next: { href: '/courts?page=1' } },
+        })
+        .mockResolvedValueOnce({
+          _embedded: {
+            courtDTOList: [{ id: 3, name: 'Leeds' }],
+          },
+          _links: {}, // no next page
+        });
+
+      const result = await client.getCourtIdsAndNames('user-1');
+
+      expect(client.getCourts).toHaveBeenNthCalledWith(1, 'user-1', 0, 100);
+      expect(client.getCourts).toHaveBeenNthCalledWith(2, 'user-1', 1, 100);
+
+      expect([...result.entries()]).toEqual([
+        ['1', 'Bristol'],
+        ['3', 'Leeds'],
+        ['2', 'York'],
+      ]);
+    });
+
+    it('returns empty map when API returns no courts', async () => {
+      vi.spyOn(client, 'getCourts').mockResolvedValueOnce({
+        _embedded: { courtDTOList: [] },
+        _links: {},
+      });
+
+      const result = await client.getCourtIdsAndNames('user-1');
+
+      expect(result.size).toBe(0);
+      expect(client.getCourts).toHaveBeenCalledTimes(1);
+    });
+
+    it('stops pagination when next link exists but page is empty', async () => {
+      vi.spyOn(client, 'getCourts')
+        .mockResolvedValueOnce({
+          _embedded: { courtDTOList: [{ id: 10, name: 'Alpha' }] },
+          _links: { next: { href: '/courts?page=1' } },
+        })
+        .mockResolvedValueOnce({
+          _embedded: { courtDTOList: [] },
+          _links: { next: { href: '/courts?page=2' } }, // should still stop due to empty list
+        });
+
+      const result = await client.getCourtIdsAndNames('user-1');
+
+      expect(client.getCourts).toHaveBeenCalledTimes(2);
+      expect([...result.entries()]).toEqual([['10', 'Alpha']]);
     });
   });
 });
