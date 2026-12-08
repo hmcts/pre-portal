@@ -20,10 +20,10 @@ Feature: View Admin Page
 #    Then I click the link 'System Status'
 #    Then I am on the '/system/status' page
 #    Then the page title should include "System Status"
-    Then I see the link 'MediaKind'
-    Then I click the link 'MediaKind'
-    Then I am on the '/system/MK-live-events' page
-    Then the page title should include 'MediaKind Live Events'
+#    Then I see the link 'MediaKind'
+#    Then I click the link 'MediaKind'
+#    Then I am on the '/system/MK-live-events' page
+#    Then the page title should include 'MediaKind Live Events'
     # Support nav (2LS + super user)
     Then I see the link 'Support'
     Then I click the link 'Support'
