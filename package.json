@@ -138,7 +138,7 @@
     "@azure/identity@npm:4.13.1/@azure/msal-node": "7.2.2",
     "@opentelemetry/instrumentation-http": ">=0.222.0",
     "@typespec/ts-http-runtime": "0.3.11",
-    "cross-spawn": "7.1.1",
+    "cross-spawn": "7.1.2",
     "@jest/reporters@npm:30.5.2/glob": "14.0.7",
     "codeceptjs@npm:4.2.4/glob": "14.0.7",
     "jest-config@npm:30.5.2/glob": "14.0.7",
