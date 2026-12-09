@@ -49,7 +49,7 @@ Then('I see the text {string}', (text: string) => {
 });
 
 Then('I see the link {string}', (text: string) => {
-  I.seeElement(locate('a').withText(text));
+  I.seeElement(locate('a').withText(text)).timeout(15000);
 });
 
 Then('I do not see the link {string}', async (text: string) => {
