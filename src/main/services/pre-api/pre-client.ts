@@ -436,7 +436,7 @@ export class PreClient {
     return response.data as LiveEvent[];
   }
 
-  public async fetchBookingCaseReference(xUserId: string, dateToday: string): Promise<Map<string, string>> {
+  public async fetchBookingCaseReferenceForDate(xUserId: string, dateToday: string): Promise<Map<string, string>> {
     try {
       const response = await axios.get('/bookings', {
         headers: { 'X-User-Id': xUserId },

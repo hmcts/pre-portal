@@ -251,7 +251,7 @@ export function mock() {
 
 export function mockGetBookings(bookings?: { booking_id: string; case_reference: string }[]) {
   if (bookings !== undefined) {
-    vi.spyOn(PreClient.prototype, 'fetchBookingCaseReference').mockImplementation(
+    vi.spyOn(PreClient.prototype, 'fetchBookingCaseReferenceForDate').mockImplementation(
       async (xUserId: string, date: string) => {
         const bookingInfo = new Map<string, string>();
         bookings.forEach(booking => {
