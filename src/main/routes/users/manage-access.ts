@@ -7,13 +7,13 @@ import { RequiresSuperUser } from '../../middleware/admin-middleware';
 import { PutUserAccessRequest } from '../../services/pre-api/types';
 import openidConnect from 'express-openid-connect';
 
-export default function offboarding(app: Application): void {
+export default function manageAccess(app: Application): void {
   app.get(
-    '/user-admin/offboarding',
+    '/user-admin/access',
     openidConnect.requiresAuth(),
     RequiresSuperUser,
     async (req: Request, res: Response, next: NextFunction) => {
-      const logger = Logger.getLogger('offboarding-route');
+      const logger = Logger.getLogger('user-access-route');
 
       let xUserId = await SessionUser.getLoggedInUserBrowseId(req);
 
@@ -26,7 +26,7 @@ export default function offboarding(app: Application): void {
 
         const courtList = Array.from(courtMap, ([id, name]) => ({ id, name }));
 
-        // logger.info('Court list fetched for offboarding page', {
+        // logger.info('Court list fetched for user access page', {
         //   courtCount: courtList.length,
         //   selectedCourtId,
         // });
@@ -45,7 +45,7 @@ export default function offboarding(app: Application): void {
           });
         }
 
-        res.render('users/offboarding.njk', {
+        res.render('users/access.njk', {
           users: userList,
           roles: roles,
           courtList,
@@ -55,14 +55,14 @@ export default function offboarding(app: Application): void {
           pageUrl: req.url,
         });
       } catch (error) {
-        logger.error('Error loading offboarding page', { error });
+        logger.error('Error loading user access management page', { error });
         next(error);
       }
     }
   );
 
   app.post(
-    '/user-admin/offboarding',
+    '/user-admin/access',
     openidConnect.requiresAuth(),
     RequiresSuperUser,
     async (req: Request, res: Response, next: NextFunction) => {
@@ -98,7 +98,7 @@ export default function offboarding(app: Application): void {
 
         logger.info('Successfully updated user access', { accessRequest });
 
-        res.redirect('/user-admin/offboarding' + (courtId ? `?courtId=${encodeURIComponent(courtId)}` : ''));
+        res.redirect('/user-admin/access' + (courtId ? `?courtId=${encodeURIComponent(courtId)}` : ''));
         return;
       } catch (error) {
         logger.error('Error updating user access', { error });

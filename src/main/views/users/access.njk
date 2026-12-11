@@ -4,9 +4,9 @@
 {% block pageTitle %}Users at court - PRE Portal{% endblock %}
 
 {% block mainContent %}
-  <h1 class="govuk-heading-xl">User Management</h1>
+  <h1 class="govuk-heading-xl">User Access</h1>
 
-  <form method="GET" action="/user-admin/offboarding" id="courtSelectorForm">
+  <form method="GET" action="/user-admin/access" id="courtSelectorForm">
     <div class="govuk-form-group">
       <select required class="govuk-select"
       style="width: 50%" id="courtNameSelector"
@@ -53,7 +53,7 @@
         {% else %}
           <tbody class="govuk-table__body" id="resizable-body">
             {% for user in users %}
-            <form method="POST" action="/user-admin/offboarding" id="usersForm">
+            <form method="POST" action="/user-admin/access" id="usersForm">
             <input type="hidden" name="userId" value="{{ user.user_id }}">
             <input type="hidden" name="courtId" value="{{ selectedCourtId }}">
             <tr class="govuk-table__row">
