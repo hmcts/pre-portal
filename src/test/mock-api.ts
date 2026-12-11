@@ -191,12 +191,86 @@ export const mockedPaginatedCourts = {
   },
 };
 
+export const mockedCaptureSessions = [
+  {
+    id: 'f39e43c0-5df9-4510-b9f9-fda8da2d623e',
+    booking_id: 'booking-1',
+    origin: 'PRE',
+    ingest_address:
+      'rtmps://in-21ec6331-6071-4dc0-a559-6c6525bc2b8f.uksouth-4.streaming.mediakind.com:2935/4797de84-c666-4d06-92f9-f64cf1e31151',
+    live_output_url:
+      'https://ep-default-live-pre-mkio-stg.uksouth-4.streaming.mediakind.com/f39e43c05df94510b9f9fda8da2d623e/index.qfm/manifest(format=m3u8-cmaf)',
+    started_at: '2026-12-11T07:15:34.117Z',
+    started_by_user_id: '63206718-60ef-4ae4-bec8-d06deb0152e5',
+    finished_at: '2026-12-11T07:15:47.594Z',
+    finished_by_user_id: '63206718-60ef-4ae4-bec8-d06deb0152e5',
+    status: 'RECORDING_AVAILABLE',
+    court_name: '102 Petty France',
+    case_state: 'OPEN',
+    displayed_rtmps_link:
+      'rtmps://in-21ec6331-6071-4dc0-a559-6c6525bc2b8f.uksouth-4.streaming.mediakind.com:2935/4797de84-c666-4d06-92f9-f64cf1e31151/102-PR-2722944360',
+  },
+  {
+    id: 'abc123c0-5df9-4510-b9f9-fda8da2d623e',
+    booking_id: 'booking-2',
+    origin: 'PRE',
+    ingest_address:
+      'rtmps://in-21ec6331-6071-4dc0-a559-6c6525bc2b8f.uksouth-4.streaming.mediakind.com:2935/4797de84-c666-4d06-92f9-f64cf1e31151',
+    live_output_url:
+      'https://ep-default-live-pre-mkio-stg.uksouth-4.streaming.mediakind.com/f39e43c05df94510b9f9fda8da2d623e/index.qfm/manifest(format=m3u8-cmaf)',
+    started_at: '2026-12-11T07:15:34.117Z',
+    started_by_user_id: '63206718-60ef-4ae4-bec8-d06deb0152e5',
+    finished_at: '2026-12-11T07:15:47.594Z',
+    finished_by_user_id: '63206718-60ef-4ae4-bec8-d06deb0152e5',
+    status: 'PROCESSING',
+    court_name: 'Test Court',
+    case_state: 'OPEN',
+    displayed_rtmps_link:
+      'rtmps://in-21ec6331-6071-4dc0-a559-6c6525bc2b8f.uksouth-4.streaming.mediakind.com:2935/4797de84-c666-4d06-92f9-f64cf1e31151/102-PR-2722944360',
+  },
+];
+
+export const mockedBookings = [
+  {
+    booking_id: 'booking-1',
+    case_reference: '102-PR-1',
+  },
+  {
+    booking_id: 'booking-2',
+    case_reference: 'TEST-2',
+  },
+];
+
 export const mockXUserId = 'a114f40e-bdba-432d-b53f-37169ee5bf99';
 
 export function mock() {
   mockGetRecording();
   mockGetRecordings();
   mockGetRecordingPlaybackData();
+}
+
+export function mockGetBookings(bookings?: { booking_id: string; case_reference: string }[]) {
+  if (bookings !== undefined) {
+    vi.spyOn(PreClient.prototype, 'fetchBookingCaseReference').mockImplementation(
+      async (xUserId: string, date: string) => {
+        const bookingInfo = new Map<string, string>();
+        bookings.forEach(booking => {
+          bookingInfo.set(booking.booking_id, booking.case_reference);
+        });
+        return Promise.resolve(bookingInfo);
+      }
+    );
+    return;
+  }
+}
+
+export function mockGetCaptureSessions(captureSessions?: any[]) {
+  if (captureSessions !== undefined) {
+    vi.spyOn(PreClient.prototype, 'getCaptureSessionsToday').mockImplementation(async (xUserId: string) => {
+      return Promise.resolve(captureSessions);
+    });
+    return;
+  }
 }
 
 export function mockGetRecording(recording?: Recording | null) {
