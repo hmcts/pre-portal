@@ -46,37 +46,35 @@ export class CaptureSessionService {
         this.logger.error('Error fetching booking info for today: ' + error);
       }
 
-      return await Promise.all(
-        captureSessions.map(capSess => {
-          const liveEventParts: string[] = capSess.live_output_url?.split('/');
+      return captureSessions.map(capSess => {
+        const liveEventParts: string[] = capSess.live_output_url?.split('/');
 
-          this.logger.info('Live event parts for today: ' + JSON.stringify(liveEventParts));
-          this.logger.info('Live event length: ' + liveEventParts?.length);
+        this.logger.info('Live event parts for today: ' + JSON.stringify(liveEventParts));
+        this.logger.info('Live event length: ' + liveEventParts?.length);
 
-          let liveEventId = 'Unknown ID';
-          if (liveEventParts?.length > 4 && liveEventParts[0].startsWith('https:')) {
             //   Format:
             //   https://ep-default-live-pre-mkio-stg.uksouth-4.streaming.mediakind.com/f39e43c05df94510b9f9fda8da2d623e/index.qfm/manifest(format=m3u8-cmaf)
-            liveEventId = liveEventParts[3];
-          }
+        let liveEventId = 'Unknown ID';
+        if (liveEventParts?.length > 4 && liveEventParts[0].startsWith('https:')) {
+          liveEventId = liveEventParts[3];
+        }
 
-          const startTime = capSess.started_at?.split('T')[1];
-          const hourAndMinuteTime = startTime?.split(':');
-          const formattedStartTime = hourAndMinuteTime ? `${hourAndMinuteTime[0]}:${hourAndMinuteTime[1]}` : 'Unknown';
+        const startTime = capSess.started_at?.split('T')[1];
+        const hourAndMinuteTime = startTime?.split(':');
+        const formattedStartTime = hourAndMinuteTime ? `${hourAndMinuteTime[0]}:${hourAndMinuteTime[1]}` : 'Unknown';
 
-          const caseReference = bookingInfo.get(capSess.booking_id) || 'Unknown';
+        const caseReference = bookingInfo.get(capSess.booking_id) || 'Unknown';
 
-          return {
-            captureSessionId: capSess.id,
-            captureSessionStatus: capSess.status,
-            startTime: formattedStartTime,
-            court: capSess.court_name,
-            bookingId: capSess.booking_id,
-            liveEventId: liveEventId,
-            caseReference: caseReference,
-          };
-        })
-      );
+        return {
+          captureSessionId: capSess.id,
+          captureSessionStatus: capSess.status,
+          startTime: formattedStartTime,
+          court: capSess.court_name,
+          bookingId: capSess.booking_id,
+          liveEventId,
+          caseReference,
+        };
+      });
     } catch (error) {
       throw new Error(`Failed to retrieve capture sessions for today: ${error}`);
     }
