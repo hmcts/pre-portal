@@ -47,7 +47,7 @@ export class CaptureSessionService {
       }
 
       return await Promise.all(
-        captureSessions.map(async capSess => {
+        captureSessions.map(capSess => {
           const liveEventParts: string[] = capSess.live_output_url?.split('/');
 
           this.logger.info('Live event parts for today: ' + JSON.stringify(liveEventParts));
