@@ -105,7 +105,7 @@
     "copy-webpack-plugin": "14.0.0",
     "css-loader": "7.1.5",
     "debug": "4.4.3",
-    "eslint": "8.57.0",
+    "eslint": "8.57.1",
     "govuk-frontend": "5.14.0",
     "html-webpack-plugin": "5.6.8",
     "husky": "9.1.7",
