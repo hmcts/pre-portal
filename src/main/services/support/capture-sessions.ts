@@ -54,9 +54,9 @@ export class CaptureSessionService {
           this.logger.info('Live event length: ' + liveEventParts?.length);
 
           let liveEventId = 'Unknown ID';
-          if (liveEventParts?.length > 4 && liveEventParts[0].startsWith("https:")) {
-          //   Format:
-          //   https://ep-default-live-pre-mkio-stg.uksouth-4.streaming.mediakind.com/f39e43c05df94510b9f9fda8da2d623e/index.qfm/manifest(format=m3u8-cmaf)
+          if (liveEventParts?.length > 4 && liveEventParts[0].startsWith('https:')) {
+            //   Format:
+            //   https://ep-default-live-pre-mkio-stg.uksouth-4.streaming.mediakind.com/f39e43c05df94510b9f9fda8da2d623e/index.qfm/manifest(format=m3u8-cmaf)
             liveEventId = liveEventParts[3];
           }
 
@@ -73,7 +73,7 @@ export class CaptureSessionService {
             court: capSess.court_name,
             bookingId: capSess.booking_id,
             liveEventId: liveEventId,
-            caseReference: caseReference
+            caseReference: caseReference,
           };
         })
       );

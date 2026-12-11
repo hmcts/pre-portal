@@ -448,8 +448,8 @@ export class PreClient {
   public async fetchBookingCaseReference(xUserId: string, dateToday: string): Promise<Map<string, string>> {
     try {
       const response = await axios.get('/bookings', {
-        headers: {'X-User-Id': xUserId},
-        params: {size: 100, scheduledFor: dateToday},
+        headers: { 'X-User-Id': xUserId },
+        params: { size: 100, scheduledFor: dateToday },
       });
 
       let bookingsList = response.data._embedded?.['bookingDTOList'];
@@ -466,13 +466,11 @@ export class PreClient {
         bookingCaseReferenceMap.set(booking.id, booking.case_dto?.reference);
       }
       return bookingCaseReferenceMap;
-
     } catch (e) {
       this.logger.error('Error fetching booking case reference:', e);
       throw new Error(`Failed to fetch booking case reference: ${e.message || e}`);
     }
   }
-
 
   private async fetchCaptureSessionsForToday(xUserId: string): Promise<CaptureSession[]> {
     const dateToday = new Date().toISOString().split('T')[0];
