@@ -631,7 +631,7 @@ describe('PreClient', () => {
     mockedAxios.get.mockResolvedValueOnce({ status: 200, data: mockResponse });
 
     const captureSessions = await preClient.fetchCaptureSessionsForToday(mockXUserId);
-    expect(captureSessions).toHaveLength(2)
+    expect(captureSessions).toHaveLength(2);
     expect(captureSessions[0].booking_id).toBe('booking-1');
     expect(captureSessions[0].court_name).toBe('102 Petty France');
     expect(captureSessions[0].status).toBe('RECORDING_AVAILABLE');
