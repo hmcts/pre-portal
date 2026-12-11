@@ -266,7 +266,7 @@ export function mockGetBookings(bookings?: { booking_id: string; case_reference:
 
 export function mockGetCaptureSessions(captureSessions?: any[]) {
   if (captureSessions !== undefined) {
-    vi.spyOn(PreClient.prototype, 'getCaptureSessionsToday').mockImplementation(async (xUserId: string) => {
+    vi.spyOn(PreClient.prototype, 'fetchCaptureSessionsForToday').mockImplementation(async (xUserId: string) => {
       return Promise.resolve(captureSessions);
     });
     return;

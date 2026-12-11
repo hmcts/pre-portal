@@ -429,15 +429,6 @@ export class PreClient {
     }
   }
 
-  public async getCaptureSessionsToday(xUserId: string): Promise<CaptureSession[]> {
-    try {
-      return await this.fetchCaptureSessionsForToday(xUserId);
-    } catch (e) {
-      this.logger.error('Error fetching capture sessions:', e);
-      throw new Error(`Failed to fetch capture sessions: ${e.message || e}`);
-    }
-  }
-
   private async fetchLiveEventsFromAPI(xUserId: string): Promise<LiveEvent[]> {
     const response = await axios.get('/media-service/live-events', {
       headers: { 'X-User-Id': xUserId },
@@ -472,18 +463,22 @@ export class PreClient {
     }
   }
 
-  private async fetchCaptureSessionsForToday(xUserId: string): Promise<CaptureSession[]> {
-    const dateToday = new Date().toISOString().split('T')[0];
+  public async fetchCaptureSessionsForToday(xUserId: string): Promise<CaptureSession[]> {
+    try {
+      const dateToday = new Date().toISOString().split('T')[0];
 
-    const response = await axios.get('/capture-sessions', {
-      headers: { 'X-User-Id': xUserId },
-      params: { size: 100, scheduledFor: dateToday },
-    });
+      const response = await axios.get('/capture-sessions', {
+        headers: { 'X-User-Id': xUserId },
+        params: { size: 100, scheduledFor: dateToday },
+      });
 
-    let captureSessionsList = response.data._embedded?.['captureSessionDTOList'];
-    // this.logger.info('Capture sessions list for ' + dateToday + ': ' + JSON.stringify(captureSessionsList));
+      let captureSessionsList = response.data._embedded?.['captureSessionDTOList'];
 
-    return captureSessionsList as CaptureSession[];
+      return captureSessionsList as CaptureSession[];
+    } catch (e) {
+      this.logger.error('Error fetching capture sessions:', e);
+      throw new Error(`Failed to fetch capture sessions: ${e.message || e}`);
+    }
   }
 
   public async getCaptureSession(liveEventId: string, xUserId: string): Promise<CaptureSession> {

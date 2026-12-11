@@ -31,7 +31,7 @@ export class CaptureSessionService {
       throw new Error('User not authorized to access live events.');
     }
     try {
-      const captureSessions: CaptureSession[] = await this.client.getCaptureSessionsToday(this.user);
+      const captureSessions: CaptureSession[] = await this.client.fetchCaptureSessionsForToday(this.user);
 
       if (captureSessions.length === 0) {
         this.logger.info('No capture sessions found for this week.');
