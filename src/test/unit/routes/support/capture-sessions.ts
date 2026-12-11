@@ -14,7 +14,6 @@ import { Nunjucks } from '../../../../main/modules/nunjucks';
 
 import { describe, expect, test, vi, beforeEach } from 'vitest';
 
-import { PreClient } from '../../../../main/services/pre-api/pre-client';
 import { SessionUser } from '../../../../main/services/session-user/session-user';
 import express from 'express';
 import request from 'supertest';
@@ -47,12 +46,12 @@ describe('capture-sessions route', () => {
     vi.mocked(SessionUser.getLoggedInUserProfile).mockReturnValue(mockeduser);
     vi.mocked(SessionUser.isLoggedInSuperUser).mockReturnValue(true);
     vi.mocked(SessionUser.getLoggedInUserBrowseId).mockResolvedValue('admin-123');
-
-    mockGetCaptureSessions(mockedCaptureSessions);
-    mockGetBookings(mockedBookings);
   });
 
   test('Show all capture sessions for today', async () => {
+    mockGetCaptureSessions(mockedCaptureSessions);
+    mockGetBookings(mockedBookings);
+
     const app = express();
     new Nunjucks(false).enableFor(app);
     captureSessions(app);
@@ -73,5 +72,49 @@ describe('capture-sessions route', () => {
     expect(response.text).toContain('TEST-2');
     expect(response.text).toContain('PROCESSING');
     expect(response.text).toContain('Test Court');
+  });
+
+  test('No relevant booking info returned', async () => {
+    mockGetCaptureSessions(mockedCaptureSessions);
+    let booking = { booking_id: 'whatever', case_reference: 'some-value' };
+    mockGetBookings([booking]);
+
+    const app = express();
+    new Nunjucks(false).enableFor(app);
+    captureSessions(app);
+    const response = await request(app).get('/support/capture-sessions');
+    expect(response.status).toEqual(200);
+    expect(response.text).toContain('Capture Sessions Today');
+
+    // Booking 1
+    expect(response.text).toContain('f39e43c0-5df9-4510-b9f9-fda8da2d623e');
+    expect(response.text).toContain('RECORDING_AVAILABLE');
+    expect(response.text).toContain('102 Petty France');
+    expect(response.text).toContain('booking-1');
+
+    // Booking 2
+    expect(response.text).toContain('abc123c0-5df9-4510-b9f9-fda8da2d623e');
+    expect(response.text).toContain('PROCESSING');
+    expect(response.text).toContain('Test Court');
+    expect(response.text).toContain('booking-2');
+
+    // Case reference info missing because bookings returned from API don't match the capture sessions
+    expect(response.text).not.toContain('102-PR-1');
+    expect(response.text).not.toContain('TEST-2');
+  });
+
+  test('Empty table rendered if no capture sessions returned', async () => {
+    mockGetCaptureSessions([]);
+
+    let booking = { booking_id: 'whatever', case_reference: 'some-value' };
+    mockGetBookings([booking]);
+
+    const app = express();
+    new Nunjucks(false).enableFor(app);
+    captureSessions(app);
+    const response = await request(app).get('/support/capture-sessions');
+    expect(response.status).toEqual(200);
+    expect(response.text).toContain('Capture Sessions Today');
+    expect(response.text).toContain('<td>No capture sessions found.</td>');
   });
 });

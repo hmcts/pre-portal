@@ -41,16 +41,13 @@ export class CaptureSessionService {
       let bookingInfo = new Map<string, string>();
       try {
         bookingInfo = await this.client.fetchBookingCaseReference(this.user, new Date().toISOString().split('T')[0]);
-        this.logger.info('Booking info for today: ' + JSON.stringify(Array.from(bookingInfo.entries())));
       } catch (error) {
+        // don't rethrow the error here, just log it and continue with an empty map
         this.logger.error('Error fetching booking info for today: ' + error);
       }
 
       return captureSessions.map(capSess => {
         const liveEventParts: string[] = capSess.live_output_url?.split('/');
-
-        this.logger.info('Live event parts for today: ' + JSON.stringify(liveEventParts));
-        this.logger.info('Live event length: ' + liveEventParts?.length);
 
         //   Format:
         //   https://ep-default-live-pre-mkio-stg.uksouth-4.streaming.mediakind.com/f39e43c05df94510b9f9fda8da2d623e/index.qfm/manifest(format=m3u8-cmaf)
