@@ -1,0 +1,109 @@
+import { Application, NextFunction, Request, Response } from 'express';
+import { PreClient } from '../../services/pre-api/pre-client';
+import { SessionUser } from '../../services/session-user/session-user';
+import { UserBasicAccessInfo } from '../../types/user-by-court';
+import { Logger } from '@hmcts/nodejs-logging';
+import { RequiresSuperUser } from '../../middleware/admin-middleware';
+import { PutUserAccessRequest } from '../../services/pre-api/types';
+import openidConnect from 'express-openid-connect';
+
+export default function manageAccess(app: Application): void {
+  app.get(
+    '/user-admin/access',
+    openidConnect.requiresAuth(),
+    RequiresSuperUser,
+    async (req: Request, res: Response, next: NextFunction) => {
+      const logger = Logger.getLogger('user-access-route');
+
+      let xUserId = await SessionUser.getLoggedInUserBrowseId(req);
+
+      try {
+        const client = new PreClient();
+        const courtMap: Map<string, string> = await client.getCourtIdsAndNames(xUserId);
+
+        const selectedCourtId = typeof req.query.courtId === 'string' ? req.query.courtId.trim() : '';
+        const selectedCourtName = selectedCourtId ? (courtMap.get(selectedCourtId) ?? '') : '';
+
+        const courtList = Array.from(courtMap, ([id, name]) => ({ id, name }));
+
+        // logger.info('Court list fetched for user access page', {
+        //   courtCount: courtList.length,
+        //   selectedCourtId,
+        // });
+
+        let userList: UserBasicAccessInfo[] = [];
+
+        if (selectedCourtId) {
+          userList = await client.getUsersByCourt(xUserId, selectedCourtId);
+        }
+
+        const roles = await client.getRoles(xUserId);
+
+        if (!roles || roles.length === 0) {
+          return res.status(404).render('utility/error', {
+            message: 'No roles found',
+          });
+        }
+
+        res.render('users/access.njk', {
+          users: userList,
+          roles: roles,
+          courtList,
+          selectedCourtId,
+          selectedCourtName,
+          isSuperUser: true,
+          pageUrl: req.url,
+        });
+      } catch (error) {
+        logger.error('Error loading user access management page', { error });
+        next(error);
+      }
+    }
+  );
+
+  app.post(
+    '/user-admin/access',
+    openidConnect.requiresAuth(),
+    RequiresSuperUser,
+    async (req: Request, res: Response, next: NextFunction) => {
+      const logger = Logger.getLogger('update-user-access-route');
+
+      const userId = typeof req.body.userId === 'string' ? req.body.userId.trim() : '';
+      const courtId = typeof req.body.courtId === 'string' ? req.body.courtId.trim() : '';
+      const roleId = typeof req.body.roleId === 'string' ? req.body.roleId.trim() : '';
+
+      const requestingUserId = await SessionUser.getLoggedInUserBrowseId(req);
+
+      try {
+        const client = new PreClient();
+
+        const accessRequest: PutUserAccessRequest = {
+          user_id: userId,
+          role_id: roleId,
+          court_id: courtId,
+          active: req.body.active,
+        };
+
+        logger.info('Received request to update user access', {
+          accessRequest,
+        });
+
+        if (!accessRequest.user_id || !accessRequest.court_id || !accessRequest.role_id) {
+          logger.error('Missing required fields in user access update request', { accessRequest });
+          res.status(400).send('Missing required fields');
+          return;
+        }
+
+        await client.putUserAccess(requestingUserId, accessRequest);
+
+        logger.info('Successfully updated user access', { accessRequest });
+
+        res.redirect('/user-admin/access' + (courtId ? `?courtId=${encodeURIComponent(courtId)}` : ''));
+        return;
+      } catch (error) {
+        logger.error('Error updating user access', { error });
+        next(error);
+      }
+    }
+  );
+}
