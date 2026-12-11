@@ -28,7 +28,7 @@ Feature: View Admin Page
     Then I see the link 'Support'
     Then I click the link 'Support'
     Then I am on the '/support/capture-sessions' page
-    Then the page title should include "Capture sessions"
+    Then the page title should include "Capture Sessions Today"
     Then I see the link 'Edit requests'
     Then I click the link 'Edit requests'
     Then the page title should include "Edit Upload"
