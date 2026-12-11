@@ -52,8 +52,8 @@ export class CaptureSessionService {
         this.logger.info('Live event parts for today: ' + JSON.stringify(liveEventParts));
         this.logger.info('Live event length: ' + liveEventParts?.length);
 
-            //   Format:
-            //   https://ep-default-live-pre-mkio-stg.uksouth-4.streaming.mediakind.com/f39e43c05df94510b9f9fda8da2d623e/index.qfm/manifest(format=m3u8-cmaf)
+        //   Format:
+        //   https://ep-default-live-pre-mkio-stg.uksouth-4.streaming.mediakind.com/f39e43c05df94510b9f9fda8da2d623e/index.qfm/manifest(format=m3u8-cmaf)
         let liveEventId = 'Unknown ID';
         if (liveEventParts?.length > 4 && liveEventParts[0].startsWith('https:')) {
           liveEventId = liveEventParts[3];
