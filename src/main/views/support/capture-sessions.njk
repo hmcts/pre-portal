@@ -52,6 +52,7 @@
             <th scope="col" class="govuk-table__header resizable">Court<div class="resizer"></div></th>
             <th scope="col" class="govuk-table__header resizable">Start Time<div class="resizer"></div></th>
             <th scope="col" class="govuk-table__header resizable">Status<div class="resizer"></div></th>
+            <th scope="col" class="govuk-table__header resizable">Reprocess<div class="resizer"></div></th>
             <th scope="col" class="govuk-table__header resizable">Capture Session ID<div class="resizer"></div></th>
             <th scope="col" class="govuk-table__header resizable">Booking ID<div class="resizer"></div></th>
             <th scope="col" class="govuk-table__header resizable">Live Event ID <div class="resizer"></div></th>
@@ -71,6 +72,17 @@
                 <td class="govuk-table__cell">{{ captureSession.court }}</td>
                 <td class="govuk-table__cell">{{ captureSession.startTime }}</td>
                 <td class="govuk-table__cell">{{ captureSession.captureSessionStatus }}</td>
+                <td class="govuk-table__cell">
+                  {% if captureSession.captureSessionStatus in ['PROCESSING', 'NO_RECORDING', 'FAILURE'] %}
+                    <button
+                      class="govuk-button reprocess-button"
+                      type="button"
+                      data-capture-session-id="{{ captureSession.captureSessionId }}"
+                      data-case-reference="{{ captureSession.caseReference }}">
+                      Reprocess
+                    </button>
+                  {% endif %}
+                </td>
                 <td class="govuk-table__cell">{{ captureSession.captureSessionId }}</td>
                 <td class="govuk-table__cell">{{ captureSession.bookingId }}</td>
                 <td class="govuk-table__cell">{{ captureSession.liveEventId }} </td>
@@ -93,6 +105,34 @@
 </div>
 
 <script>
+
+async function triggerReprocess(captureSessionId, caseReference) {
+  try {
+    const response = await fetch(
+      `/support/capture-sessions/trigger-registration/${encodeURIComponent(captureSessionId)}`,
+      { method: "PUT" }
+    );
+
+    if (response.ok) {
+      alert(`Reprocessing has been triggered for case ${caseReference}.`);
+    } else {
+      alert(`Failed to trigger reprocessing for case ${caseReference}.`);
+    }
+  } catch (error) {
+    alert(`Error triggering reprocessing for case ${caseReference}.`);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".reprocess-button").forEach((button) => {
+    button.addEventListener("click", () => {
+      const captureSessionId = button.dataset.captureSessionId;
+      const caseReference = button.dataset.caseReference;
+      triggerReprocess(captureSessionId, caseReference);
+    });
+  });
+});
+
 function filterTable() {
     const caseReferenceFilter = document.getElementById("caseReference").value.toLowerCase();
     const recordingStatus = document.getElementById("recordingStatus").value.toLowerCase();

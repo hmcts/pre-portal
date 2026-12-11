@@ -4,6 +4,7 @@ import { SessionUser } from '../session-user/session-user';
 import { UserLevel } from '../../types/user-level';
 import { Request } from 'express';
 import { Logger } from '@hmcts/nodejs-logging';
+import { AxiosResponse } from 'axios';
 
 export class CaptureSessionService {
   logger = Logger.getLogger('capture-session-service');
@@ -15,6 +16,17 @@ export class CaptureSessionService {
     const loggedInUser = SessionUser.getLoggedInUserProfile(req);
 
     this.user = loggedInUser?.app_access?.find(role => role?.role?.name === UserLevel.SUPER_USER)?.id;
+  }
+
+  public async triggerReprocess(captureSessionId: any): Promise<AxiosResponse> {
+    if (!this.user) {
+      throw new Error('User not authorized to trigger reprocess.');
+    }
+    try {
+      return await this.client.triggerReprocess(captureSessionId, this.user);
+    } catch (error) {
+      throw new Error(`Failed to trigger reprocess for capture session ${captureSessionId}: ${error}`);
+    }
   }
 
   public async getCaptureSessionsForToday(): Promise<

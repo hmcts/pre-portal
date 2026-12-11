@@ -42,6 +42,7 @@ export class PreClient {
     const redisKey = config.get('session.redis.key') as string;
     await this.initializeRedisClient(redisHost, redisKey);
   }
+
   private async initializeRedisClient(redisHost: string, redisKey: string) {
     try {
       this.redisClient = await this.redisService.getClient(redisHost, redisKey, this.logger);
@@ -611,6 +612,7 @@ export class PreClient {
       throw e;
     }
   }
+
   public async submitMigrationRecords(xUserId: string): Promise<void> {
     try {
       await axios.post('/vf-migration-records/submit', null, {
@@ -735,5 +737,17 @@ export class PreClient {
       // rethrow the error for the UI
       throw e;
     }
+  }
+
+  public async triggerReprocess(captureSessionId: string, xUserId: string): Promise<AxiosResponse> {
+    this.logger.info('Triggering reprocess for capture session: ' + captureSessionId + ' by user: ' + xUserId);
+    return await axios.put(
+      `/capture-sessions/trigger-registration/${encodeURIComponent(captureSessionId)}?forceReprocess=true`,
+      {
+        headers: {
+          'X-User-Id': xUserId,
+        },
+      }
+    );
   }
 }
