@@ -40,7 +40,10 @@ export class CaptureSessionService {
 
       let bookingInfo = new Map<string, string>();
       try {
-        bookingInfo = await this.client.fetchBookingCaseReferenceForDate(this.user, new Date().toISOString().split('T')[0]);
+        bookingInfo = await this.client.fetchBookingCaseReferenceForDate(
+          this.user,
+          new Date().toISOString().split('T')[0]
+        );
       } catch (error) {
         // don't rethrow the error here, just log it and continue with an empty map
         this.logger.error('Error fetching booking info for today: ' + error);

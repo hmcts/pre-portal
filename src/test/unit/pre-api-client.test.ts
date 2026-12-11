@@ -1,5 +1,7 @@
 import {
-  mockAuditLogs, mockedBookings, mockedCaptureSessions,
+  mockAuditLogs,
+  mockedBookings,
+  mockedCaptureSessions,
   mockedPaginatedAuditLogs,
   mockedPaginatedCourts,
   mockedPaginatedRecordings,
@@ -235,17 +237,17 @@ describe('PreClient', () => {
     }
 
     if (url === '/capture-sessions') {
-      return Promise.resolve ({
+      return Promise.resolve({
         status: 200,
-        data: mockedCaptureSessions
-      })
+        data: mockedCaptureSessions,
+      });
     }
 
     if (url === '/bookings') {
-      return Promise.resolve ({
+      return Promise.resolve({
         status: 200,
-        data: mockedBookings
-      })
+        data: mockedBookings,
+      });
     }
 
     if (url === '/courts') {
@@ -622,8 +624,7 @@ describe('PreClient', () => {
         size: 10,
       },
       _embedded: {
-        captureSessionDTOList:
-          mockedCaptureSessions
+        captureSessionDTOList: mockedCaptureSessions,
       },
     };
 
@@ -648,17 +649,17 @@ describe('PreClient', () => {
       _embedded: {
         bookingDTOList: [
           {
-            id: "booking-1",
+            id: 'booking-1',
             case_dto: {
-              reference: "CASE-1"
-            }
+              reference: 'CASE-1',
+            },
           },
           {
-            id: "booking-2",
+            id: 'booking-2',
             case_dto: {
-              reference: "CASE-2"
-            }
-          }
+              reference: 'CASE-2',
+            },
+          },
         ],
       },
     };
