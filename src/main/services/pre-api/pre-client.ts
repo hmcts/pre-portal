@@ -444,7 +444,6 @@ export class PreClient {
       });
 
       let bookingsList = response.data._embedded?.['bookingDTOList'];
-      this.logger.info('Bookings list for ' + dateToday + ':\n ' + JSON.stringify(bookingsList));
 
       let bookingCaseReferenceMap = new Map<string, string>();
       for (const booking of bookingsList) {
@@ -458,7 +457,6 @@ export class PreClient {
       }
       return bookingCaseReferenceMap;
     } catch (e) {
-      this.logger.error('Error fetching booking case reference:', e);
       throw new Error(`Failed to fetch booking case reference: ${e.message || e}`);
     }
   }
@@ -476,7 +474,6 @@ export class PreClient {
 
       return captureSessionsList as CaptureSession[];
     } catch (e) {
-      this.logger.error('Error fetching capture sessions:', e);
       throw new Error(`Failed to fetch capture sessions: ${e.message || e}`);
     }
   }
