@@ -1,5 +1,7 @@
 import {
   mockAuditLogs,
+  mockedBookings,
+  mockedCaptureSessions,
   mockedPaginatedAuditLogs,
   mockedPaginatedCourts,
   mockedPaginatedRecordings,
@@ -232,6 +234,20 @@ describe('PreClient', () => {
 
     if (url === '/audit/nope') {
       return Promise.reject('Network Error');
+    }
+
+    if (url === '/capture-sessions') {
+      return Promise.resolve({
+        status: 200,
+        data: mockedCaptureSessions,
+      });
+    }
+
+    if (url === '/bookings') {
+      return Promise.resolve({
+        status: 200,
+        data: mockedBookings,
+      });
     }
 
     if (url === '/courts') {
@@ -597,6 +613,135 @@ describe('PreClient', () => {
     } catch (e) {
       expect(e).toBe('Network Error');
     }
+  });
+
+  test('get capture sessions for today', async () => {
+    const mockResponse = {
+      page: {
+        number: 0,
+        totalPages: 1,
+        totalElements: 2,
+        size: 10,
+      },
+      _embedded: {
+        captureSessionDTOList: mockedCaptureSessions,
+      },
+    };
+
+    mockedAxios.get.mockResolvedValueOnce({ status: 200, data: mockResponse });
+
+    const captureSessions = await preClient.fetchCaptureSessionsForToday(mockXUserId);
+    expect(captureSessions).toHaveLength(2);
+    expect(captureSessions[0].booking_id).toBe('booking-1');
+    expect(captureSessions[0].court_name).toBe('102 Petty France');
+    expect(captureSessions[0].status).toBe('RECORDING_AVAILABLE');
+    expect(captureSessions[1].booking_id).toBe('booking-2');
+  });
+
+  test('get bookings for today', async () => {
+    const mockResponse = {
+      page: {
+        number: 0,
+        totalPages: 1,
+        totalElements: 2,
+        size: 10,
+      },
+      _embedded: {
+        bookingDTOList: [
+          {
+            id: 'booking-1',
+            case_dto: {
+              reference: 'CASE-1',
+            },
+          },
+          {
+            id: 'booking-2',
+            case_dto: {
+              reference: 'CASE-2',
+            },
+          },
+        ],
+      },
+    };
+
+    const dateToday = new Date().toISOString().split('T')[0];
+
+    mockedAxios.get.mockResolvedValueOnce({ status: 200, data: mockResponse });
+
+    const bookings = await preClient.fetchBookingCaseReferenceForDate(mockXUserId, dateToday);
+    expect(bookings.size).toBe(2);
+
+    expect(bookings.get('booking-1')).toBe('CASE-1');
+    expect(bookings.get('booking-2')).toBe('CASE-2');
+  });
+
+  test('get bookings for today - missing case DTO', async () => {
+    const mockResponse = {
+      page: {
+        number: 0,
+        totalPages: 1,
+        totalElements: 2,
+        size: 10,
+      },
+      _embedded: {
+        bookingDTOList: [
+          {
+            id: 'booking-1',
+          },
+          {
+            id: 'booking-2',
+            case_dto: {
+              reference: 'CASE-2',
+            },
+          },
+        ],
+      },
+    };
+
+    const dateToday = new Date().toISOString().split('T')[0];
+
+    mockedAxios.get.mockResolvedValueOnce({ status: 200, data: mockResponse });
+
+    const bookings = await preClient.fetchBookingCaseReferenceForDate(mockXUserId, dateToday);
+    expect(bookings.size).toBe(2);
+
+    expect(bookings.get('booking-1')).toBeUndefined();
+    expect(bookings.get('booking-2')).toBe('CASE-2');
+  });
+
+  test('get bookings for today - missing case reference', async () => {
+    const mockResponse = {
+      page: {
+        number: 0,
+        totalPages: 1,
+        totalElements: 2,
+        size: 10,
+      },
+      _embedded: {
+        bookingDTOList: [
+          {
+            id: 'booking-1',
+            case_dto: {},
+          },
+          {
+            id: 'booking-2',
+            case_dto: {
+              reference: 'CASE-2',
+            },
+          },
+        ],
+      },
+    };
+
+    const dateToday = new Date().toISOString().split('T')[0];
+
+    mockedAxios.get.mockResolvedValueOnce({ status: 200, data: mockResponse });
+
+    const bookings = await preClient.fetchBookingCaseReferenceForDate(mockXUserId, dateToday);
+    expect(bookings.size).toBe(2);
+
+    expect(bookings.get('booking-1')).toBeUndefined();
+    expect(bookings.get('booking-2')).toBe('CASE-2');
   });
 
   describe('PreClient', () => {

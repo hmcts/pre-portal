@@ -27,8 +27,12 @@ Feature: View Admin Page
     # Support nav (2LS + super user)
     Then I see the link 'Support'
     Then I click the link 'Support'
-    Then I am on the '/support/edit-request' page
+    Then I am on the '/support/capture-sessions' page
+    Then the page title should include "Capture Sessions today"
+    Then I see the link 'Edit requests'
+    Then I click the link 'Edit requests'
     Then the page title should include "Edit Upload"
+    Then I am on the '/support/edit-request' page
     # Management nav (Service)
     Then I see the link 'Management'
     Then I click the link 'Management'
@@ -54,6 +58,8 @@ Feature: View Admin Page
     # Given I go to '/system/status'
     # Then the page should include 'Page is not available'
     Given I go to '/system/MK-live-events'
+    Then the page should include 'Page is not available'
+    Given I go to '/support/capture-sessions'
     Then the page should include 'Page is not available'
     # These pages should be 'not available' to standard users after implementation
     Given I go to '/user-admin/onboarding'
