@@ -59,7 +59,7 @@ Feature: View Admin Page
     # Then the page should include 'Page is not available'
     Given I go to '/system/MK-live-events'
     Then the page should include 'Page is not available'
-    Given I go to '/system/capture-sessions-today'
+    Given I go to '/support/capture-sessions-today'
     Then the page should include 'Page is not available'
     # These pages should be 'not available' to standard users after implementation
     Given I go to '/user-admin/onboarding'

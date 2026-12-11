@@ -38,13 +38,33 @@ export class CaptureSessionService {
         return [];
       }
 
+      let bookingInfo = new Map<string, string>();
+      try {
+        bookingInfo = await this.client.fetchBookingCaseReference(this.user, new Date().toISOString().split('T')[0]);
+        this.logger.info('Booking info for today: ' + JSON.stringify(Array.from(bookingInfo.entries())));
+      } catch (error) {
+        this.logger.error('Error fetching booking info for today: ' + error);
+      }
+
       return await Promise.all(
         captureSessions.map(async capSess => {
-          const liveEventId = capSess.live_output_url.split('/').pop();
+          const liveEventParts: string[] = capSess.live_output_url?.split('/');
 
-          const startTime = capSess.started_at.split('T')[1];
-          const hourAndMinuteTime = startTime.split(':');
-          const formattedStartTime = `${hourAndMinuteTime[0]}:${hourAndMinuteTime[1]}`;
+          this.logger.info('Live event parts for today: ' + JSON.stringify(liveEventParts));
+          this.logger.info('Live event length: ' + liveEventParts?.length);
+
+          let liveEventId = 'Unknown ID';
+          if (liveEventParts?.length > 4 && liveEventParts[0].startsWith("https:")) {
+          //   Format:
+          //   https://ep-default-live-pre-mkio-stg.uksouth-4.streaming.mediakind.com/f39e43c05df94510b9f9fda8da2d623e/index.qfm/manifest(format=m3u8-cmaf)
+            liveEventId = liveEventParts[3];
+          }
+
+          const startTime = capSess.started_at?.split('T')[1];
+          const hourAndMinuteTime = startTime?.split(':');
+          const formattedStartTime = hourAndMinuteTime ? `${hourAndMinuteTime[0]}:${hourAndMinuteTime[1]}` : 'Unknown';
+
+          const caseReference = bookingInfo.get(capSess.booking_id) || 'Unknown';
 
           return {
             captureSessionId: capSess.id,
@@ -52,8 +72,8 @@ export class CaptureSessionService {
             startTime: formattedStartTime,
             court: capSess.court_name,
             bookingId: capSess.booking_id,
-            liveEventId: liveEventId || 'Unknown ID',
-            caseReference: capSess.case_reference || 'Unknown',
+            liveEventId: liveEventId,
+            caseReference: caseReference
           };
         })
       );

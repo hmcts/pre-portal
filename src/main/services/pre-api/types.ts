@@ -27,6 +27,7 @@ export interface CaptureSession {
   origin: string;
   ingest_address: string;
   live_output_url: string;
+  displayed_rtmps_link?: string;
   started_at: string;
   started_by_user_id: string;
   finished_at: string;

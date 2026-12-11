@@ -445,6 +445,35 @@ export class PreClient {
     return response.data as LiveEvent[];
   }
 
+  public async fetchBookingCaseReference(xUserId: string, dateToday: string): Promise<Map<string, string>> {
+    try {
+      const response = await axios.get('/bookings', {
+        headers: {'X-User-Id': xUserId},
+        params: {size: 100, scheduledFor: dateToday},
+      });
+
+      let bookingsList = response.data._embedded?.['bookingDTOList'];
+      this.logger.info('Bookings list for ' + dateToday + ':\n ' + JSON.stringify(bookingsList));
+
+      let bookingCaseReferenceMap = new Map<string, string>();
+      for (const booking of bookingsList) {
+        if (!booking.case_dto) {
+          this.logger.warn('Skipping booking without case_dto...' + JSON.stringify(booking.id));
+        }
+        if (!booking.case_dto?.reference) {
+          this.logger.warn('Skipping booking without case reference...' + JSON.stringify(booking.id));
+        }
+        bookingCaseReferenceMap.set(booking.id, booking.case_dto?.reference);
+      }
+      return bookingCaseReferenceMap;
+
+    } catch (e) {
+      this.logger.error('Error fetching booking case reference:', e);
+      throw new Error(`Failed to fetch booking case reference: ${e.message || e}`);
+    }
+  }
+
+
   private async fetchCaptureSessionsForToday(xUserId: string): Promise<CaptureSession[]> {
     const dateToday = new Date().toISOString().split('T')[0];
 
@@ -454,7 +483,7 @@ export class PreClient {
     });
 
     let captureSessionsList = response.data._embedded?.['captureSessionDTOList'];
-    this.logger.info('Capture sessions list for ' + dateToday + ': ' + JSON.stringify(captureSessionsList));
+    // this.logger.info('Capture sessions list for ' + dateToday + ': ' + JSON.stringify(captureSessionsList));
 
     return captureSessionsList as CaptureSession[];
   }
