@@ -27,12 +27,12 @@ Feature: View Admin Page
     # Support nav (2LS + super user)
     Then I see the link 'Support'
     Then I click the link 'Support'
-    Then I am on the '/support/edit-request' page
-    Then the page title should include "Edit Upload"
-    Then I see the link 'Today's sessions'
-    Then I click the link 'Today's sessions'
     Then I am on the '/support/capture-sessions' page
     Then the page title should include "Capture sessions"
+    Then I see the link 'Edit requests'
+    Then I click the link 'Edit requests'
+    Then the page title should include "Edit Upload"
+    Then I am on the '/support/edit-request' page
     # Management nav (Service)
     Then I see the link 'Management'
     Then I click the link 'Management'
