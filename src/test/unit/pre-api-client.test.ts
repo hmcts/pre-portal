@@ -788,7 +788,6 @@ describe('PreClient', () => {
     });
   });
 
-
   test('getCourts calls endpoint and returns data', async () => {
     const mockCourts = [{ id: 'COURT1', name: 'Test Court' }];
     mockedAxios.get.mockResolvedValueOnce({ data: mockCourts });
