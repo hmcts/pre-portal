@@ -20,7 +20,7 @@ import express from 'express';
 import request from 'supertest';
 import { mockeduser } from '../../test-helper';
 
-import offboarding from '../../../../main/routes/users/offboarding';
+import manageAccess from '../../../../main/routes/users/manage-access';
 import { Role } from '../../../../main/services/pre-api/types';
 
 vi.mock('../../../../main/middleware/admin-middleware', () => ({
@@ -43,7 +43,7 @@ vi.mock('../../../../main/services/session-user/session-user', () => ({
   },
 }));
 
-describe('offboarding route', () => {
+describe('Manage access route', () => {
   beforeEach(() => {
     vi.mocked(SessionUser.getLoggedInUserProfile).mockReturnValue(mockeduser);
     vi.mocked(SessionUser.isLoggedInSuperUser).mockReturnValue(true);
@@ -77,10 +77,10 @@ describe('offboarding route', () => {
   test('Users not visible until court is selected', async () => {
     const app = express();
     new Nunjucks(false).enableFor(app);
-    offboarding(app);
-    const response = await request(app).get('/user-admin/offboarding');
+    manageAccess(app);
+    const response = await request(app).get('/user-admin/access');
     expect(response.status).toEqual(200);
-    expect(response.text).toContain('User Management');
+    expect(response.text).toContain('User Access');
     expect(response.text).toContain('Choose court name');
     expect(response.text).toContain('Example Court');
     expect(response.text).toContain('No users found.');
@@ -90,11 +90,11 @@ describe('offboarding route', () => {
     const app = express();
     new Nunjucks(false).enableFor(app);
 
-    offboarding(app);
+    manageAccess(app);
 
-    const response = await request(app).get('/user-admin/offboarding?courtId=1abc2');
+    const response = await request(app).get('/user-admin/access?courtId=1abc2');
     expect(response.status).toEqual(200);
-    expect(response.text).toContain('User Management');
+    expect(response.text).toContain('User Access');
     expect(response.text).not.toContain('No users found.');
 
     expect(response.text).toContain('<option value="1abc2">Example Court</option>');
@@ -116,9 +116,9 @@ describe('offboarding route', () => {
     const app = express();
     new Nunjucks(false).enableFor(app);
 
-    offboarding(app);
+    manageAccess(app);
 
-    const res = await request(app).get('/user-admin/offboarding');
+    const res = await request(app).get('/user-admin/access');
     expect(res.status).toBe(404);
     expect(res.text).toContain('No roles found');
   });
@@ -132,9 +132,9 @@ describe('offboarding route', () => {
     app.use(express.urlencoded({ extended: true }));
     new Nunjucks(false).enableFor(app);
 
-    offboarding(app);
+    manageAccess(app);
 
-    const res = await request(app).post('/user-admin/offboarding').send({ userId: '', courtId: '1', roleId: '2' });
+    const res = await request(app).post('/user-admin/access').send({ userId: '', courtId: '1', roleId: '2' });
     expect(res.status).toBe(400);
     expect(res.text).toBe('Missing required fields');
   });
@@ -152,9 +152,9 @@ describe('offboarding route', () => {
     app.use(express.urlencoded({ extended: true }));
     new Nunjucks(false).enableFor(app);
 
-    offboarding(app);
+    manageAccess(app);
 
-    const res = await request(app).post('/user-admin/offboarding').send({
+    const res = await request(app).post('/user-admin/access').send({
       userId: 'u1',
       courtId: 'c1',
       roleId: 'r1',
@@ -168,6 +168,6 @@ describe('offboarding route', () => {
       active: true,
     });
     expect(res.status).toBe(302);
-    expect(res.headers.location).toBe('/user-admin/offboarding?courtId=c1');
+    expect(res.headers.location).toBe('/user-admin/access?courtId=c1');
   });
 });
