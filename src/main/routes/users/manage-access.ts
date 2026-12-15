@@ -26,11 +26,6 @@ export default function manageAccess(app: Application): void {
 
         const courtList = Array.from(courtMap, ([id, name]) => ({ id, name }));
 
-        // logger.info('Court list fetched for user access page', {
-        //   courtCount: courtList.length,
-        //   selectedCourtId,
-        // });
-
         let userList: UserBasicAccessInfo[] = [];
 
         if (selectedCourtId) {
