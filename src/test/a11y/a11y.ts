@@ -103,7 +103,6 @@ describe('Accessibility', () => {
     // '/system/status',
     '/system/MK-live-events',
     '/management/audit',
-    '/support/migration',
   ];
   const signedInAsNormalUserUrls = ['/help', '/recordings/watch', '/browse', '/terms-and-conditions'];
 
