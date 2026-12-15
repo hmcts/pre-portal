@@ -27,7 +27,6 @@ import FormData from 'form-data';
 import config from 'config';
 import { HealthResponse } from '../../types/health';
 import { Court } from '../../types/court';
-import qs from 'qs';
 import { UpdateUser } from '../../types/update-user';
 import { UserBasicAccessInfo } from '../../types/user-by-court';
 import { formatDateToDDMMYYYY } from '../../utils/convert-date';
@@ -508,7 +507,7 @@ export class PreClient {
 
   public async getCaptureSession(liveEventId: string, xUserId: string): Promise<CaptureSession> {
     try {
-      function formatToUUID(liveEventId) {
+      function formatToUUID(liveEventId: string) {
         if (liveEventId.length !== 32) {
           throw new Error('Invalid liveEventId length');
         }
@@ -549,124 +548,6 @@ export class PreClient {
       if (e.response?.status === 400 || e.response?.status === 404) {
         throw new Error(e.response?.data?.message);
       }
-      throw e;
-    }
-  }
-
-  public async getMigrationRecords(
-    xUserId: string,
-    caseReference?: string,
-    witnessName?: string,
-    defendantName?: string,
-    courtReference?: string,
-    status?: string,
-    createDateFrom?: string,
-    createDateTo?: string,
-    reasonIn?: string[],
-    page?: number,
-    size?: number,
-    sort?: string
-  ): Promise<{ records: any[]; pagination: Pagination }> {
-    try {
-      const queryParams: Record<string, any> = {};
-
-      if (caseReference) queryParams.caseReference = caseReference;
-      if (witnessName) queryParams.witnessName = witnessName;
-      if (defendantName) queryParams.defendantName = defendantName;
-      if (courtReference) queryParams.courtReference = courtReference;
-      const statusMap: Record<string, string> = {
-        Unresolved: 'FAILED',
-        Resolved: 'RESOLVED',
-        Pending: 'PENDING',
-      };
-      if (status) queryParams.status = statusMap[status] || status.toUpperCase();
-      if (createDateFrom) queryParams.createDateFrom = createDateFrom;
-      if (createDateTo) queryParams.createDateTo = createDateTo;
-
-      if (reasonIn) queryParams.reasonIn = reasonIn;
-      if (page !== undefined) queryParams.page = page;
-      if (size !== undefined) queryParams.size = size;
-
-      if (sort) queryParams.sort = sort;
-
-      const VfFailureReasonMap: Record<string, string> = {
-        Incomplete_Data: 'INCOMPLETE_DATA',
-        Invalid_Format: 'INVALID_FORMAT',
-        Not_Most_Recent: 'NOT_MOST_RECENT',
-        Raw_Files: 'RAW_FILES',
-        Pre_Go_Live: 'PRE_GO_LIVE',
-        Pre_Existing: 'PRE_EXISTING',
-        Validation_Failed: 'VALIDATION_FAILED',
-        Alternative_Available: 'ALTERNATIVE_AVAILABLE',
-        General_Error: 'GENERAL_ERROR',
-        Case_Closed: 'CASE_CLOSED',
-        Test: 'TEST',
-      };
-
-      function mapReasonsToEnum(reasons?: string[]): string[] | undefined {
-        if (!reasons || reasons.length === 0) return undefined;
-        return reasons.map(r => VfFailureReasonMap[r] || r);
-      }
-
-      if (reasonIn && reasonIn.length > 0) {
-        queryParams.reasonIn = mapReasonsToEnum(reasonIn);
-      }
-
-      this.logger.info('Final queryParams.reasonIn:', queryParams.reasonIn);
-
-      const response = await axios.get('/vf-migration-records', {
-        headers: { 'X-User-Id': xUserId },
-        params: queryParams,
-        paramsSerializer: params => qs.stringify(params, { arrayFormat: 'repeat' }),
-      });
-
-      const pagination = {
-        currentPage: response.data['page']['number'],
-        totalPages: response.data['page']['totalPages'],
-        totalElements: response.data['page']['totalElements'],
-        size: response.data['page']['size'],
-      } as Pagination;
-      const records =
-        pagination.totalElements === 0 ? [] : (response.data['_embedded']?.['vfMigrationRecordDTOList'] as any[]);
-
-      return { records, pagination };
-    } catch (e: any) {
-      console.error('Error fetching migration records', {
-        path: e.response?.request?.path,
-        status: e.response?.status,
-        data: e.response?.data,
-      });
-      throw e;
-    }
-  }
-
-  public async submitMigrationRecords(xUserId: string): Promise<void> {
-    try {
-      await axios.post('/vf-migration-records/submit', null, {
-        headers: {
-          'X-User-Id': xUserId,
-        },
-      });
-    } catch (e: any) {
-      this.logger.info('submitMigrationRecords error path:', e.response?.request?.path);
-      this.logger.info('res headers:', e.response?.headers);
-      this.logger.info('data:', e.response?.data);
-      throw e;
-    }
-  }
-
-  public async updateMigrationRecord(xUserId: string, recordId: string, dto: any): Promise<void> {
-    this.logger.debug('dto', JSON.stringify(dto));
-    try {
-      await axios.put(`/vf-migration-records/${recordId}`, dto, {
-        headers: {
-          'X-User-Id': xUserId,
-        },
-      });
-    } catch (e: any) {
-      this.logger.info('updateMigrationRecord error path:', e.response?.request?.path);
-      this.logger.info('res headers:', e.response?.headers);
-      this.logger.info('data:', e.response?.data);
       throw e;
     }
   }
