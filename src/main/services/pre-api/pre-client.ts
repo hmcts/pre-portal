@@ -12,8 +12,10 @@ import {
   PaginatedRequest,
   Pagination,
   PutAuditRequest,
+  PutUserAccessRequest,
   Recording,
   RecordingPlaybackData,
+  Role,
   SearchAuditLogsRequest,
   SearchEditsRequest,
   SearchRecordingsRequest,
@@ -25,8 +27,9 @@ import FormData from 'form-data';
 import config from 'config';
 import { HealthResponse } from '../../types/health';
 import { Court } from '../../types/court';
-import qs from 'qs';
 import { UpdateUser } from '../../types/update-user';
+import { UserBasicAccessInfo } from '../../types/user-by-court';
+import { formatDateToDDMMYYYY } from '../../utils/convert-date';
 
 export class PreClient {
   logger = Logger.getLogger('pre-client');
@@ -42,6 +45,7 @@ export class PreClient {
     const redisKey = config.get('session.redis.key') as string;
     await this.initializeRedisClient(redisHost, redisKey);
   }
+
   private async initializeRedisClient(redisHost: string, redisKey: string) {
     try {
       this.redisClient = await this.redisService.getClient(redisHost, redisKey, this.logger);
@@ -182,6 +186,21 @@ export class PreClient {
     }
   }
 
+  public async putUserAccess(xUserId: string, request: PutUserAccessRequest): Promise<AxiosResponse> {
+    const logger = Logger.getLogger('put-user-access');
+    try {
+      logger.info('About to call: PUT /users/access/' + request.user_id, { request });
+      return await axios.put('/users/access/' + request.user_id, request, {
+        headers: {
+          'X-User-Id': xUserId,
+        },
+      });
+    } catch (e) {
+      this.logger.error(e.message);
+      throw e;
+    }
+  }
+
   public async getUserByClaimEmail(email: string): Promise<UserProfile> {
     let userProfile: UserProfile;
     try {
@@ -239,6 +258,14 @@ export class PreClient {
         },
       }
     );
+  }
+
+  public async getUsersByCourt(xUserId: string, requestedCourtId: string): Promise<UserBasicAccessInfo[]> {
+    const response: AxiosResponse = await axios.get('/users/by-court/' + requestedCourtId, {
+      headers: { 'X-User-Id': xUserId },
+    });
+
+    return this.mapUserBasicInfo(response, requestedCourtId);
   }
 
   public async getUserByEmail(email: string): Promise<UserProfile> {
@@ -480,7 +507,7 @@ export class PreClient {
 
   public async getCaptureSession(liveEventId: string, xUserId: string): Promise<CaptureSession> {
     try {
-      function formatToUUID(liveEventId) {
+      function formatToUUID(liveEventId: string) {
         if (liveEventId.length !== 32) {
           throw new Error('Invalid liveEventId length');
         }
@@ -525,123 +552,6 @@ export class PreClient {
     }
   }
 
-  public async getMigrationRecords(
-    xUserId: string,
-    caseReference?: string,
-    witnessName?: string,
-    defendantName?: string,
-    courtReference?: string,
-    status?: string,
-    createDateFrom?: string,
-    createDateTo?: string,
-    reasonIn?: string[],
-    page?: number,
-    size?: number,
-    sort?: string
-  ): Promise<{ records: any[]; pagination: Pagination }> {
-    try {
-      const queryParams: Record<string, any> = {};
-
-      if (caseReference) queryParams.caseReference = caseReference;
-      if (witnessName) queryParams.witnessName = witnessName;
-      if (defendantName) queryParams.defendantName = defendantName;
-      if (courtReference) queryParams.courtReference = courtReference;
-      const statusMap: Record<string, string> = {
-        Unresolved: 'FAILED',
-        Resolved: 'RESOLVED',
-        Pending: 'PENDING',
-      };
-      if (status) queryParams.status = statusMap[status] || status.toUpperCase();
-      if (createDateFrom) queryParams.createDateFrom = createDateFrom;
-      if (createDateTo) queryParams.createDateTo = createDateTo;
-
-      if (reasonIn) queryParams.reasonIn = reasonIn;
-      if (page !== undefined) queryParams.page = page;
-      if (size !== undefined) queryParams.size = size;
-
-      if (sort) queryParams.sort = sort;
-
-      const VfFailureReasonMap: Record<string, string> = {
-        Incomplete_Data: 'INCOMPLETE_DATA',
-        Invalid_Format: 'INVALID_FORMAT',
-        Not_Most_Recent: 'NOT_MOST_RECENT',
-        Raw_Files: 'RAW_FILES',
-        Pre_Go_Live: 'PRE_GO_LIVE',
-        Pre_Existing: 'PRE_EXISTING',
-        Validation_Failed: 'VALIDATION_FAILED',
-        Alternative_Available: 'ALTERNATIVE_AVAILABLE',
-        General_Error: 'GENERAL_ERROR',
-        Case_Closed: 'CASE_CLOSED',
-        Test: 'TEST',
-      };
-
-      function mapReasonsToEnum(reasons?: string[]): string[] | undefined {
-        if (!reasons || reasons.length === 0) return undefined;
-        return reasons.map(r => VfFailureReasonMap[r] || r);
-      }
-
-      if (reasonIn && reasonIn.length > 0) {
-        queryParams.reasonIn = mapReasonsToEnum(reasonIn);
-      }
-
-      this.logger.info('Final queryParams.reasonIn:', queryParams.reasonIn);
-
-      const response = await axios.get('/vf-migration-records', {
-        headers: { 'X-User-Id': xUserId },
-        params: queryParams,
-        paramsSerializer: params => qs.stringify(params, { arrayFormat: 'repeat' }),
-      });
-
-      const pagination = {
-        currentPage: response.data['page']['number'],
-        totalPages: response.data['page']['totalPages'],
-        totalElements: response.data['page']['totalElements'],
-        size: response.data['page']['size'],
-      } as Pagination;
-      const records =
-        pagination.totalElements === 0 ? [] : (response.data['_embedded']?.['vfMigrationRecordDTOList'] as any[]);
-
-      return { records, pagination };
-    } catch (e: any) {
-      console.error('Error fetching migration records', {
-        path: e.response?.request?.path,
-        status: e.response?.status,
-        data: e.response?.data,
-      });
-      throw e;
-    }
-  }
-  public async submitMigrationRecords(xUserId: string): Promise<void> {
-    try {
-      await axios.post('/vf-migration-records/submit', null, {
-        headers: {
-          'X-User-Id': xUserId,
-        },
-      });
-    } catch (e: any) {
-      this.logger.info('submitMigrationRecords error path:', e.response?.request?.path);
-      this.logger.info('res headers:', e.response?.headers);
-      this.logger.info('data:', e.response?.data);
-      throw e;
-    }
-  }
-
-  public async updateMigrationRecord(xUserId: string, recordId: string, dto: any): Promise<void> {
-    this.logger.debug('dto', JSON.stringify(dto));
-    try {
-      await axios.put(`/vf-migration-records/${recordId}`, dto, {
-        headers: {
-          'X-User-Id': xUserId,
-        },
-      });
-    } catch (e: any) {
-      this.logger.info('updateMigrationRecord error path:', e.response?.request?.path);
-      this.logger.info('res headers:', e.response?.headers);
-      this.logger.info('data:', e.response?.data);
-      throw e;
-    }
-  }
-
   public async getAuditLogs(
     xUserId: string,
     request: SearchAuditLogsRequest
@@ -672,6 +582,20 @@ export class PreClient {
       this.logger.info('res headers', e.response?.headers);
       this.logger.info('data', e.response?.data);
       // rethrow the error for the UI
+      throw e;
+    }
+  }
+
+  public async getRoles(xUserId: string): Promise<Role[] | null> {
+    try {
+      const response = await axios.get('/roles', {
+        headers: {
+          'X-User-Id': xUserId,
+        },
+      });
+      return response.data as any;
+    } catch (e) {
+      this.logger.error(e);
       throw e;
     }
   }
@@ -735,5 +659,66 @@ export class PreClient {
       // rethrow the error for the UI
       throw e;
     }
+  }
+
+  public async getCourtIdsAndNames(xUserId: string): Promise<Map<string, string>> {
+    let page = 0;
+    let hasNext = true;
+    const courtIdAndNameMap = new Map<string, string>();
+
+    while (hasNext) {
+      const courtsResponse = await this.getCourts(xUserId, page, 100);
+      const courtList: Court[] = courtsResponse?._embedded?.courtDTOList ?? [];
+
+      for (const court of courtList) {
+        if (court.id !== undefined && court.id !== null && court.name) {
+          courtIdAndNameMap.set(String(court.id), court.name);
+        }
+      }
+
+      hasNext = Boolean(courtsResponse?._links?.next) && courtList.length > 0;
+      page++;
+    }
+
+    return new Map<string, string>(
+      [...courtIdAndNameMap.entries()].sort(([, nameA], [, nameB]) => nameA.localeCompare(nameB))
+    );
+  }
+
+  public mapUserBasicInfo(response: AxiosResponse, requestedCourtId: string): UserBasicAccessInfo[] {
+    const users = response.data ?? [];
+    if (users.length === 0) {
+      return [];
+    }
+    return users.flatMap(
+      (user: { id: string; app_access: any[]; first_name: string; last_name: string; email: string }) => {
+        if (!user.app_access || user.app_access.length === 0) {
+          return [];
+        }
+
+        const matchingAccess = user.app_access.find(access => access.court?.id === requestedCourtId);
+
+        if (!matchingAccess) {
+          return [];
+        }
+
+        const lastAccess: string = formatDateToDDMMYYYY(matchingAccess.last_access) || 'None recorded';
+
+        const mappedUser: UserBasicAccessInfo = {
+          user_id: user.id,
+          first_name: user.first_name,
+          last_name: user.last_name,
+          email: user.email,
+          access: {
+            court_id: matchingAccess.court.id,
+            last_access: lastAccess,
+            role_name: matchingAccess.role.name,
+            active: matchingAccess.active,
+          },
+        };
+
+        return [mappedUser];
+      }
+    );
   }
 }
