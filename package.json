@@ -50,7 +50,7 @@
     "@types/express": "5.0.6",
     "@types/express-session": "1.19.0",
     "@types/node": "^26.6.6",
-    "@types/nunjucks": "3.2.6",
+    "@types/nunjucks": "3.2.7",
     "@types/serve-favicon": "2.5.7",
     "@types/session-file-store": "1.2.6",
     "applicationinsights": "3.17.1",
