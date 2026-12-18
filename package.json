@@ -134,6 +134,7 @@
     "webpack-node-externals": "3.0.0"
   },
   "resolutions": {
+    "css-what": "8.1.0",
     "@hmcts/properties-volume@npm:1.4.1/@azure/identity": "4.13.1",
     "@azure/identity@npm:4.13.1/@azure/msal-node": "7.2.4",
     "@opentelemetry/instrumentation-http": ">=0.222.0",
