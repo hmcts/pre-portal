@@ -2964,12 +2964,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@opentelemetry/context-async-hooks@npm:3.1.1":
-  version: 3.1.1
-  resolution: "@opentelemetry/context-async-hooks@npm:3.1.1"
+"@opentelemetry/context-async-hooks@npm:3.2.0":
+  version: 3.2.0
+  resolution: "@opentelemetry/context-async-hooks@npm:3.2.0"
   peerDependencies:
     "@opentelemetry/api": ">=1.0.0 <1.11.0"
-  checksum: 10/5adea30c1eb83ca7cbe88b65613e1bf6b099cc78633cdc87a66674726c1003ef4eeac24e24b00eb10ce27cfc70055f21f040597dd2ad343545e5ec569c35cb1c
+  checksum: 10/59eb127c2baf0629aacfb96f2b7ce3de9677a749b0aea426210572fa9688f74bb19f05fdf90340ead9889cb7f82cd327e7cdfd4fe2896e6c1b3ebf033420a34d
   languageName: node
   linkType: hard
 
@@ -11235,7 +11235,7 @@ __metadata:
     "@jest/globals": "npm:30.5.2"
     "@mediakind/mkplayer": "npm:^1.48.0"
     "@opentelemetry/api": "npm:^1.10.0"
-    "@opentelemetry/context-async-hooks": "npm:3.1.1"
+    "@opentelemetry/context-async-hooks": "npm:3.2.0"
     "@types/body-parser": "npm:1.19.6"
     "@types/cookie-parser": "npm:1.4.10"
     "@types/express": "npm:5.0.6"
