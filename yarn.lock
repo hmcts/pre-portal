@@ -8106,10 +8106,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"hls.js@npm:^1.7.4":
-  version: 1.7.4
-  resolution: "hls.js@npm:1.7.4"
-  checksum: 10/54f74ed2fdd379c6b0e59bce7df77e0c748d1cb054fe917f4cb172f7e7df0045ce4f428bf2ccb3b7336917c1d3f8081386f1a15cfa7baaed28e56c06672ad5e6
+"hls.js@npm:^1.7.5":
+  version: 1.7.5
+  resolution: "hls.js@npm:1.7.5"
+  checksum: 10/894bc8df3c2c97be2b3ccba465a80ae7e01bf56a29e10c6ef157ab1ae10900027d7719a2dc36b568900e8081a23b4d7e615fdd8a74abab0614e6e452c5d055f2
   languageName: node
   linkType: hard
 
@@ -11266,7 +11266,7 @@ __metadata:
     glob: "npm:14.0.9"
     govuk-frontend: "npm:5.14.0"
     helmet: "npm:8.3.0"
-    hls.js: "npm:^1.7.4"
+    hls.js: "npm:^1.7.5"
     html-webpack-plugin: "npm:5.6.8"
     husky: "npm:9.1.7"
     jest: "npm:30.5.2"
