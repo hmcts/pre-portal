@@ -333,20 +333,20 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@azure/msal-common@npm:16.18.0":
-  version: 16.18.0
-  resolution: "@azure/msal-common@npm:16.18.0"
-  checksum: 10/0087653111231a3f0807fb39388993c4a144c6fae528f0315f2c68acdaabca1ae48a1fcb6b5dcfbfc48cf82b54a65f5277d10f6342578e2644a50b43fa58f21d
+"@azure/msal-common@npm:16.18.2":
+  version: 16.18.2
+  resolution: "@azure/msal-common@npm:16.18.2"
+  checksum: 10/dfb4190f7c17d22d6a4f42d34c718aa1574ac73306648f7a9413a03b7e3b152212dac95623ee16e762d1867863eda73350fa8b71590b0abb290bc3fe23fc65c5
   languageName: node
   linkType: hard
 
-"@azure/msal-node@npm:7.2.4":
-  version: 7.2.4
-  resolution: "@azure/msal-node@npm:7.2.4"
+"@azure/msal-node@npm:7.2.6":
+  version: 7.2.6
+  resolution: "@azure/msal-node@npm:7.2.6"
   dependencies:
-    "@azure/msal-common": "npm:16.18.0"
-    jsonwebtoken: "npm:^9.0.0"
-  checksum: 10/11bf2ddaa6cdc9b9fec2a45ce01b77567c21613aba52735a18b6b3a76bc4840d401236d29037d42557ac6dc2be996ae33887796607e08b2d2e95980d5e1d7955
+    "@azure/msal-common": "npm:16.18.2"
+    jsonwebtoken: "npm:^9.0.3"
+  checksum: 10/d422fbe54304cac6887366178e2988c1725d6b062aebe3719e4052456a773b54209e65db6e9635a4ab0e564b684ad835ed271838936b5d46419c60938c9e9a1d
   languageName: node
   linkType: hard
 
@@ -8260,12 +8260,12 @@ __metadata:
   linkType: hard
 
 "https-proxy-agent@npm:^7.0.0":
-  version: 7.0.6
-  resolution: "https-proxy-agent@npm:7.0.6"
+  version: 7.0.7
+  resolution: "https-proxy-agent@npm:7.0.7"
   dependencies:
     agent-base: "npm:^7.1.2"
     debug: "npm:4"
-  checksum: 10/784b628cbd55b25542a9d85033bdfd03d4eda630fb8b3c9477959367f3be95dc476ed2ecbb9836c359c7c698027fc7b45723a302324433590f45d6c1706e8c13
+  checksum: 10/4122cce3817315d2343bd2f8d82ec081f948b6a81a54899ca5ccd18d5b2f82b59eb1fc2c00e4cf33a764e9f4781354d95ad2cdd8cbb46f5c9c314b9c7d1e3318
   languageName: node
   linkType: hard
 
@@ -9565,7 +9565,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jsonwebtoken@npm:^9.0.0":
+"jsonwebtoken@npm:^9.0.0, jsonwebtoken@npm:^9.0.3":
   version: 9.0.3
   resolution: "jsonwebtoken@npm:9.0.3"
   dependencies:
